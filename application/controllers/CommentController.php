@@ -3,6 +3,15 @@ class CommentController extends Zend_Controller_Action {
     //private $navigate;
     private $access, $nodes, $comments; //Сервисы
 
+    private $_bannedWords = array(
+        'http',
+        'href',
+        'download',
+        'tube',
+        'crypto',
+        'vibrator'
+    );
+
     public function init() {
         $this->access = Site_Service_Registry::get(ACCESS);
         $this->nodes = Site_Service_Registry::get(NODE);
@@ -49,6 +58,16 @@ class CommentController extends Zend_Controller_Action {
         }
     }
 
+    public function isClear($form) {
+        $commentText = $form->getValue(TEXT);
+
+        foreach ($this->_bannedWords as $word) {
+            if (stripos($commentText, $word) !== false) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     public function addAction() {
         //@name Widgets
@@ -77,7 +96,7 @@ class CommentController extends Zend_Controller_Action {
         } else {
             //@name post Form
             Log::debug($this, "addAction - is Post"); //Post запрос
-            if ($form->isValid($_POST)) {
+            if ($form->isValid($_POST) && $this->isClear($form)) {
                 Log::debug($this, "addAction - Post value valid");
                 $comment = new Site_Model_Comment(array('node_id' => $id));
                 $form->copy($comment);
