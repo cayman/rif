@@ -2,8 +2,14 @@ package dto
 
 import (
 	"rif/internal/models"
-	"rif/internal/utils"
+	"rif/internal/web/pagination"
 )
+
+type MenuItem struct {
+	ID    int64
+	Label string
+	Link  string
+}
 
 // PageData holds data for rendering templates
 type PageData struct {
@@ -15,7 +21,7 @@ type PageData struct {
 	Classifiers []models.Classifier
 	Heads       []models.Term
 	Tags        []models.Term
-	Random      *models.Node
+	RandomNode  *models.Node
 	Stats       map[string]int64
 	HeaderNode  *models.Node
 	Menu        []models.Term // For backward compatibility if needed
@@ -32,7 +38,7 @@ type PageData struct {
 	// Pagination
 	Page       int
 	TotalPages int
-	Paginator  []utils.PageItem
+	Paginator  []pagination.PageItem
 
 	// Form
 	Action string

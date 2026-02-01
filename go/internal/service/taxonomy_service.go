@@ -2,7 +2,7 @@ package service
 
 import (
 	"math"
-	"rif/internal/consts"
+	"rif/internal/consts/roles"
 	"rif/internal/models"
 	"rif/internal/repository"
 )
@@ -39,10 +39,10 @@ func (s *TaxonomyService) GetClassifiersWithTerms() ([]models.Classifier, error)
 
 func (s *TaxonomyService) GetClassifiersByRole(role string) ([]models.Classifier, error) {
 	var allowedIDs []int64
-	if role == "admin" {
+	if role == roles.Admin {
 		return s.ClassifierRepo.FindAll()
 	} else {
-		allowedIDs = []int64{consts.ClassifierHeadID, consts.ClassifierTagID, consts.ClassifierPublishID}
+		allowedIDs = []int64{models.ClassifierHeadID, models.ClassifierTagID, models.ClassifierPublishID}
 	}
 
 	var classifiers []models.Classifier

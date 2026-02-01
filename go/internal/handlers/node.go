@@ -2,80 +2,84 @@ package handlers
 
 import (
 	"net/http"
+	"rif/internal/consts/errs"
+	"rif/internal/consts/keys"
+	"rif/internal/consts/params"
 	"rif/internal/models"
-	"rif/internal/renderer"
-	"rif/internal/utils"
+	"rif/internal/web"
+	"rif/internal/web/pagination"
+	"rif/internal/web/renderer"
+	"rif/internal/web/urls"
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
 )
 
 func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
-	pageStr := r.URL.Query().Get("page")
+	pageStr := r.URL.Query().Get(params.Page)
 	page, _ := strconv.Atoi(pageStr)
 	if page < 1 {
 		page = 1
 	}
-	limit := 10
+	limit := params.DefaultPageLimit
 
-	terms := []int64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13}
-	nodes, total, err := h.NodeService.GetNodesPaginated(terms, page, limit)
+	nodes, total, err := h.NodeService.GetNodesPaginated(models.MainPageTerms, page, limit)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
 		return
 	}
 
-	userID := r.Context().Value("user_id")
+	userID := r.Context().Value(keys.UserID)
 	var uid int64
 	if idStr, ok := userID.(string); ok {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
 	data := h.ViewService.GetCommonData(uid)
-	data.Title = "Риф Закиров - Стихи"
-	data.Headline = "Новые стихи"
+	data.Title = TitleMain
+	data.Headline = HeadlineNew
 	data.Nodes = nodes
 	data.Page = page
-	data.TotalPages = int((total + int64(limit) - 1) / int64(limit))
-	data.Paginator = utils.MakePaginator(page, data.TotalPages)
+	data.TotalPages = pagination.CalculateTotalPages(total, limit)
+	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, "node/list.html", data)
+	renderer.Render(w, web.PageNodeList, data)
 }
 
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
-	query := r.URL.Query().Get("q")
-	pageStr := r.URL.Query().Get("page")
+	query := r.URL.Query().Get(params.Query)
+	pageStr := r.URL.Query().Get(params.Page)
 	page, _ := strconv.Atoi(pageStr)
 	if page < 1 {
 		page = 1
 	}
-	limit := 10
+	limit := params.DefaultPageLimit
 
 	nodes, total, err := h.NodeService.SearchNodes(query, page, limit)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
 		return
 	}
 
-	userID := r.Context().Value("user_id")
+	userID := r.Context().Value(keys.UserID)
 	var uid int64
 	if idStr, ok := userID.(string); ok {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
 	data := h.ViewService.GetCommonData(uid)
-	data.Title = "Поиск: " + query
-	data.Headline = "Результаты поиска: " + query
+	data.Title = TitleSearch + query
+	data.Headline = HeadlineSearch + query
 	data.Nodes = nodes
 	data.Page = page
-	data.TotalPages = int((total + int64(limit) - 1) / int64(limit))
-	data.Paginator = utils.MakePaginator(page, data.TotalPages)
+	data.TotalPages = pagination.CalculateTotalPages(total, limit)
+	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, "node/list.html", data)
+	renderer.Render(w, web.PageNodeList, data)
 }
 
 func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
-	idStr := chi.URLParam(r, "id")
+	idStr := chi.URLParam(r, params.ID)
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		http.NotFound(w, r)
@@ -96,7 +100,7 @@ func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
 	next, _ := h.NodeService.GetNextNode(node.Date, termID)
 	prev, _ := h.NodeService.GetPrevNode(node.Date, termID)
 
-	userID := r.Context().Value("user_id")
+	userID := r.Context().Value(keys.UserID)
 	var uid int64
 	if idStr, ok := userID.(string); ok {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
@@ -108,7 +112,7 @@ func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
 	data.Next = next
 	data.Prev = prev
 
-	renderer.Render(w, "node/detail.html", data)
+	renderer.Render(w, web.PageNodeDetail, data)
 }
 
 func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
@@ -120,9 +124,9 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 		}
 
 		node := &models.Node{
-			Title:  r.FormValue("title"),
-			Text:   r.FormValue("text"),
-			TypeID: 1,
+			Title:  r.FormValue(params.Title),
+			Text:   r.FormValue(params.Text),
+			TypeID: models.NodeTypeVerse,
 		}
 
 		if err := h.NodeService.CreateNode(node); err != nil {
@@ -130,25 +134,25 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		http.Redirect(w, r, "/node/"+strconv.FormatInt(node.ID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, urls.NodeView(node.ID), http.StatusSeeOther)
 		return
 	}
 
-	userID := r.Context().Value("user_id")
+	userID := r.Context().Value(keys.UserID)
 	var uid int64
 	if idStr, ok := userID.(string); ok {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
 	data := h.ViewService.GetCommonData(uid)
-	data.Title = "Добавить стих"
-	data.Action = "/node/add"
+	data.Title = TitleAddNode
+	data.Action = urls.NodeAdd()
 
-	renderer.Render(w, "node/form.html", data)
+	renderer.Render(w, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
-	idStr := chi.URLParam(r, "id")
+	idStr := chi.URLParam(r, params.ID)
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		http.NotFound(w, r)
@@ -168,34 +172,34 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		node.Title = r.FormValue("title")
-		node.Text = r.FormValue("text")
+		node.Title = r.FormValue(params.Title)
+		node.Text = r.FormValue(params.Text)
 
 		if err := h.NodeService.UpdateNode(node); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		http.Redirect(w, r, "/node/"+strconv.FormatInt(node.ID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, urls.NodeView(node.ID), http.StatusSeeOther)
 		return
 	}
 
-	userID := r.Context().Value("user_id")
+	userID := r.Context().Value(keys.UserID)
 	var uid int64
 	if idStr, ok := userID.(string); ok {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
 	data := h.ViewService.GetCommonData(uid)
-	data.Title = "Редактировать"
+	data.Title = TitleEditNode
 	data.Node = node
-	data.Action = "/node/" + strconv.FormatInt(id, 10) + "/edit"
+	data.Action = urls.NodeEdit(id)
 
-	renderer.Render(w, "node/form.html", data)
+	renderer.Render(w, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {
-	idStr := chi.URLParam(r, "id")
+	idStr := chi.URLParam(r, params.ID)
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		http.NotFound(w, r)
@@ -206,5 +210,5 @@ func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, urls.Home(), http.StatusSeeOther)
 }

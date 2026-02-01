@@ -3,7 +3,10 @@ package handlers
 import (
 	"encoding/xml"
 	"net/http"
-	"strconv"
+	"rif/internal/consts/domains"
+	"rif/internal/models"
+	"rif/internal/web"
+	"rif/internal/web/urls"
 	"time"
 )
 
@@ -29,33 +32,34 @@ type RSS struct {
 }
 
 func (h *Handler) Feed(w http.ResponseWriter, r *http.Request) {
-	terms := []int64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13}
-	nodes, err := h.NodeService.GetNodesLast(terms, 5)
+	// Use common terms list from models
+	nodes, err := h.NodeService.GetNodesLast(models.MainPageTerms, 5)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	rss := RSS{
-		Version: "2.0",
+		Version: FeedVersion,
 		Channel: RSSChannel{
-			Title:       "Риф Закиров",
-			Link:        "http://rif.name",
-			Description: "Авторские страницы Жизненные заметки...",
+			Title:       FeedTitle,
+			Link:        domains.BaseURL,
+			Description: FeedDescription,
 		},
 	}
 
 	for _, node := range nodes {
+		absLink := domains.BaseURL + urls.NodeView(node.ID)
 		item := RSSItem{
 			Title:       node.Title,
-			Link:        "http://rif.name/node/" + strconv.FormatInt(node.ID, 10),
+			Link:        absLink,
 			Description: node.Desc,
 			PubDate:     node.Date.Format(time.RFC1123Z),
-			Guid:        "http://rif.name/node/" + strconv.FormatInt(node.ID, 10),
+			Guid:        absLink,
 		}
 		rss.Channel.Items = append(rss.Channel.Items, item)
 	}
 
-	w.Header().Set("Content-Type", "application/xml")
+	w.Header().Set(web.HeaderContentType, web.ContentTypeXML)
 	xml.NewEncoder(w).Encode(rss)
 }

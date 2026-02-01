@@ -9,14 +9,14 @@ import (
 )
 
 func New() (*gorm.DB, error) {
-	dbUser := os.Getenv("DB_USER")
-	dbPass := os.Getenv("DB_PASS")
-	dbName := os.Getenv("DB_NAME")
-	dbHost := os.Getenv("DB_HOST")
+	dbUser := os.Getenv(EnvDBUser)
+	dbPass := os.Getenv(EnvDBPass)
+	dbName := os.Getenv(EnvDBName)
+	dbHost := os.Getenv(EnvDBHost)
 	if dbHost == "" {
-		dbHost = "localhost"
+		dbHost = DefaultDBHost
 	}
 
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:3306)/%s?parseTime=True&loc=Local", dbUser, dbPass, dbHost, dbName)
+	dsn := fmt.Sprintf(DSNFormat, dbUser, dbPass, dbHost, dbName)
 	return gorm.Open(mysql.Open(dsn), &gorm.Config{})
 }

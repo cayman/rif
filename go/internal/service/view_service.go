@@ -1,8 +1,9 @@
 package service
 
 import (
-	"rif/internal/consts"
+	"rif/internal/consts/roles"
 	"rif/internal/dto"
+	"rif/internal/models"
 )
 
 type ViewService struct {
@@ -23,7 +24,7 @@ func (s *ViewService) GetCommonData(userID interface{}) dto.PageData {
 	var data dto.PageData
 	data.User = userID
 
-	role := "guest"
+	role := roles.Guest
 	if userID != nil {
 		if id, ok := userID.(int64); ok {
 			user, err := s.AuthService.GetUser(id)
@@ -38,14 +39,20 @@ func (s *ViewService) GetCommonData(userID interface{}) dto.PageData {
 	data.Classifiers = classifiers
 
 	// 2. Sidebar Data
-	heads, _ := s.TaxonomyService.GetTerms(consts.ClassifierHeadID)
+	heads, _ := s.TaxonomyService.GetTerms(models.ClassifierHeadID)
+	// Ensure Desc is populated for display
+	for i := range heads {
+		if heads[i].Desc == "" {
+			heads[i].Desc = heads[i].Name
+		}
+	}
 	data.Heads = heads
 
-	tags, _ := s.TaxonomyService.GetTermsWithCloud(consts.ClassifierTagID)
+	tags, _ := s.TaxonomyService.GetTermsWithCloud(models.ClassifierTagID)
 	data.Tags = tags
 
 	randomNode, _ := s.NodeService.GetRandomNode()
-	data.Random = randomNode
+	data.RandomNode = randomNode
 
 	stats, _ := s.NodeService.GetStats()
 	data.Stats = stats

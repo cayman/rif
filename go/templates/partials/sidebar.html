@@ -36,17 +36,17 @@
         </ul>
     </div>
 
-    <!-- Random Verse Block -->
-    {{if .Random}}
+    <!-- RandomNode Verse Block -->
+    {{if .RandomNode}}
     <div class="block">
         <h1>Случайный стих</h1>
         <div class="entry">
             <div class="node">
                 <div class="text">
-                    {{.Random.Text}}
+                    {{.RandomNode.Text}}
                 </div>
                 <div class="actions">
-                    <a href="{{urlNodeView .Random.ID}}">Читать далее...</a>
+                    <a href="{{urlNodeView .RandomNode.ID}}">Читать далее...</a>
                 </div>
             </div>
         </div>

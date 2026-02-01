@@ -1,4 +1,4 @@
-package utils
+package pagination
 
 type PageItem struct {
 	Number     int
@@ -6,8 +6,16 @@ type PageItem struct {
 	IsActive   bool
 }
 
-// MakePaginator creates a list of pages
-func MakePaginator(current, total int) []PageItem {
+// CalculateTotalPages calculates total pages based on total items and limit
+func CalculateTotalPages(total int64, limit int) int {
+	if limit <= 0 {
+		return 1
+	}
+	return int((total + int64(limit) - 1) / int64(limit))
+}
+
+// Make creates a list of pages
+func Make(current, total int) []PageItem {
 	if total <= 1 {
 		return nil
 	}

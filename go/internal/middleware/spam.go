@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"net/http"
+	"rif/internal/consts/domains"
 	"strings"
 )
 
@@ -14,17 +15,10 @@ func (m *Middleware) CleanIP(next http.Handler) http.Handler {
 			ip = ip[:idx]
 		}
 
-		if ip == "127.0.0.1" || ip == "::1" {
+		if ip == domains.IPLocalhostIPv4 || ip == domains.IPLocalhostIPv6 {
 			next.ServeHTTP(w, r)
 			return
 		}
-
-		// Check spam count
-		// count, _ := m.CommentRepo.CountCommentsSpam(ip)
-		// if count > 3 {
-		// 	http.Error(w, "Access denied", http.StatusForbidden)
-		// 	return
-		// }
 
 		next.ServeHTTP(w, r)
 	})

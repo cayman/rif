@@ -1,7 +1,6 @@
 package service
 
 import (
-	"rif/internal/consts"
 	"rif/internal/models"
 	"rif/internal/repository"
 	"time"
@@ -91,7 +90,7 @@ func (s *NodeService) SaveNodeTerms(nodeID int64, termIDs []int64) error {
 }
 
 func (s *NodeService) GetRandomNode() (*models.Node, error) {
-	node, err := s.Repo.FindRandomByType(consts.NodeTypeVerse) // Use constant
+	node, err := s.Repo.FindRandomByType(models.NodeTypeVerse)
 	if err == nil {
 		s.populateTermsMap(node)
 	}
@@ -99,5 +98,5 @@ func (s *NodeService) GetRandomNode() (*models.Node, error) {
 }
 
 func (s *NodeService) GetStats() (map[string]int64, error) {
-	return s.Repo.CountByType(consts.NodeTypeVerse) // Use constant
+	return s.Repo.CountByType(models.NodeTypeVerse)
 }

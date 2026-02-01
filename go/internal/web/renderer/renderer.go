@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"path/filepath"
 
+	"rif/internal/consts/errs"
+	"rif/internal/web"
 	"rif/internal/web/templates"
 	"rif/internal/web/urls"
 )
@@ -21,33 +23,33 @@ func Render(w http.ResponseWriter, pageName string, data interface{}) {
 	}
 
 	files := []string{
-		"templates/layouts/base.html",
-		filepath.Join("templates", "pages", pageName),
+		web.TemplateLayoutBase,
+		filepath.Join(web.TemplateViewsDir, pageName),
 	}
 
-	partials, err := filepath.Glob("templates/partials/*.html")
+	partials, err := filepath.Glob(web.TemplatePartials)
 	if err != nil {
 		log.Printf("Error globbing partials: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
 		return
 	}
 	files = append(files, partials...)
 
-	tmpl, err := template.New("base.html").Funcs(funcMap).ParseFiles(files...)
+	tmpl, err := template.New(web.TemplateFileBase).Funcs(funcMap).ParseFiles(files...)
 	if err != nil {
 		log.Printf("Template parsing error: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
 		return
 	}
 
 	var buf bytes.Buffer
-	err = tmpl.ExecuteTemplate(&buf, "base", data)
+	err = tmpl.ExecuteTemplate(&buf, web.TemplateNameBase, data)
 	if err != nil {
 		log.Printf("Template execution error: %v", err)
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set(web.HeaderContentType, web.ContentTypeHTML)
 	w.Write(buf.Bytes())
 }
