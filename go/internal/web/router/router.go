@@ -32,7 +32,7 @@ func New(handler *handlers.Handler, mw *appMiddleware.Middleware) *chi.Mux {
 	r.Get(web.RouteClassifierView, handler.ClassifierView)
 
 	r.Route(web.RouteNodeGroup, func(r chi.Router) {
-		r.Get(web.RouteNodeView, handler.NodeView)
+		r.Get(web.RouteNodeDetail, handler.NodeDetail) // Changed
 
 		// Protected routes
 		r.Group(func(r chi.Router) {

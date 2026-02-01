@@ -6,6 +6,7 @@ import (
 	"rif/internal/consts/roles"
 	"rif/internal/models"
 	"rif/internal/service"
+	"strings"
 )
 
 // GetFetchFuncMap returns UI fetch functions
@@ -70,12 +71,28 @@ func GetFetchFuncMap(nodeService *service.NodeService, taxonomyService *service.
 		return stats
 	}
 
+	fetchHeaderNode := func() *models.Node {
+		node, err := nodeService.GetRandomNode()
+		if err != nil {
+			log.Printf("Error fetching header node: %v", err)
+			return nil
+		}
+
+		// Limit text to 4 lines
+		lines := strings.Split(node.Text, "\n")
+		if len(lines) > 4 {
+			node.Text = strings.Join(lines[:4], "\n") + "..."
+		}
+
+		return node
+	}
+
 	return template.FuncMap{
 		"fetchMenu":       fetchMenu,
 		"fetchHeads":      fetchHeads,
 		"fetchTags":       fetchTags,
 		"fetchRandom":     fetchRandom,
 		"fetchStats":      fetchStats,
-		"fetchHeaderNode": fetchRandom,
+		"fetchHeaderNode": fetchHeaderNode,
 	}
 }

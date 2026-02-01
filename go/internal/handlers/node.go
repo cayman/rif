@@ -77,7 +77,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	h.Renderer.Render(w, web.PageNodeList, data)
 }
 
-func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, params.ID)
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
@@ -133,7 +133,7 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		http.Redirect(w, r, fmt.Sprintf(web.PathNodeView, node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, node.ID), http.StatusSeeOther)
 		return
 	}
 
@@ -179,7 +179,7 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		http.Redirect(w, r, fmt.Sprintf(web.PathNodeView, node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, node.ID), http.StatusSeeOther)
 		return
 	}
 

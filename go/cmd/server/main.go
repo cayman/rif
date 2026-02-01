@@ -8,9 +8,9 @@ import (
 	"rif/internal/handlers"
 	"rif/internal/middleware"
 	"rif/internal/repository"
-	"rif/internal/router"
 	"rif/internal/service"
 	"rif/internal/web/renderer"
+	"rif/internal/web/router"
 )
 
 func main() {

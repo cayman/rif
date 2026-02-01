@@ -9,65 +9,67 @@ import (
 // GetURLFuncMap returns URL helper functions
 func GetURLFuncMap() template.FuncMap {
 	return template.FuncMap{
-		"urlNodeView":       urlNodeView,
-		"urlNodeEdit":       urlNodeEdit,
-		"urlNodeDelete":     urlNodeDelete,
-		"urlNodeAdd":        urlNodeAdd,
-		"urlTermView":       urlTermView,
-		"urlClassifierView": urlClassifierView,
-		"urlLogin":          urlLogin,
-		"urlLogout":         urlLogout,
-		"urlSearch":         urlSearch,
-		"urlHome":           urlHome,
+		"urlNodeDetail":     UrlNodeDetail, // Changed
+		"urlNodeEdit":       UrlNodeEdit,
+		"urlNodeDelete":     UrlNodeDelete,
+		"urlNodeAdd":        UrlNodeAdd,
+		"urlTermView":       UrlTermView,
+		"urlClassifierView": UrlClassifierView,
+		"urlLogin":          UrlLogin,
+		"urlLogout":         UrlLogout,
+		"urlSearch":         UrlSearch,
+		"urlHome":           UrlHome,
+		// Backward compatibility alias if needed in templates
+		"urlNodeView": UrlNodeDetail,
 	}
 }
 
 // Node URLs
 
-func urlNodeView(id int64) string {
-	return fmt.Sprintf(web.PathNodeView, id)
+func UrlNodeDetail(id int64) string {
+	return fmt.Sprintf(web.PathNodeDetail, id)
 }
 
-func urlNodeEdit(id int64) string {
+func UrlNodeEdit(id int64) string {
 	return fmt.Sprintf(web.PathNodeEdit, id)
 }
 
-func urlNodeDelete(id int64) string {
+func UrlNodeDelete(id int64) string {
 	return fmt.Sprintf(web.PathNodeDelete, id)
 }
 
-func urlNodeAdd() string {
+func UrlNodeAdd() string {
 	return web.PathNodeAdd
 }
 
 // Taxonomy URLs
 
-func urlTermView(id int64) string {
+func UrlTermView(id int64) string {
 	return fmt.Sprintf(web.PathTermView, id)
 }
 
-func urlClassifierView(id int64) string {
+func UrlClassifierView(id int64) string {
 	return fmt.Sprintf(web.PathClassifierView, id)
 }
 
 // Auth URLs
 
-func urlLogin() string {
+func UrlLogin() string {
 	return web.PathLogin
 }
 
-func urlLogout() string {
+func UrlLogout() string {
 	return web.PathLogout
 }
 
 // Search URLs
 
-func urlSearch() string {
+func UrlSearch() string {
 	return web.PathSearch
 }
 
 // Home URL
 
-func urlHome() string {
+func UrlHome() string {
 	return web.PathHome
 }

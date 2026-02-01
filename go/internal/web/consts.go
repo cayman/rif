@@ -8,13 +8,13 @@ const (
 	PageNodeForm   = "node/form.html"
 )
 
-// Template Paths & Names
+// Template Paths
 const (
 	TemplateLayoutBase = "templates/layouts/base.html"
 	TemplatePartials   = "templates/partials/*.html"
 	TemplateViewsDir   = "templates/pages"
-	TemplateNameBase   = "base"      // Name of the define block in base.html
-	TemplateFileBase   = "base.html" // Filename for ParseFiles
+	TemplateNameBase   = "base"
+	TemplateFileBase   = "base.html"
 )
 
 // Static Config
@@ -28,7 +28,7 @@ var (
 
 // URL Paths (for fmt.Sprintf)
 const (
-	PathNodeView       = "/node/%d"
+	PathNodeDetail     = "/node/%d" // Changed from View to Detail
 	PathNodeEdit       = "/node/%d/edit"
 	PathNodeDelete     = "/node/%d/delete"
 	PathNodeAdd        = "/node/add"
@@ -46,7 +46,7 @@ const (
 	RouteTermView       = "/term/{id}"
 	RouteClassifierView = "/classifier/{id}"
 	RouteNodeGroup      = "/node"
-	RouteNodeView       = "/{id}"
+	RouteNodeDetail     = "/{id}" // Changed from View to Detail
 	RouteNodeEdit       = "/{id}/edit"
 	RouteNodeDelete     = "/{id}/delete"
 	RouteNodeAdd        = "/add"

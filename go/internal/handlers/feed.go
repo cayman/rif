@@ -49,7 +49,7 @@ func (h *Handler) Feed(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for _, node := range nodes {
-		absLink := domains.BaseURL + fmt.Sprintf(web.PathNodeView, node.ID)
+		absLink := domains.BaseURL + fmt.Sprintf(web.PathNodeDetail, node.ID)
 		item := RSSItem{
 			Title:       node.Title,
 			Link:        absLink,
