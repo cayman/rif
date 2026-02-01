@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 	"rif/internal/consts/keys"
-	"rif/internal/web/urls"
+	"rif/internal/web"
 )
 
 // AuthMiddleware checks for session cookie
@@ -27,7 +27,7 @@ func (m *Middleware) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		userID := r.Context().Value(keys.UserID)
 		if userID == nil {
-			http.Redirect(w, r, urls.Login(), http.StatusSeeOther)
+			http.Redirect(w, r, web.PathLogin, http.StatusSeeOther)
 			return
 		}
 		next.ServeHTTP(w, r)

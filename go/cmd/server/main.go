@@ -10,6 +10,7 @@ import (
 	"rif/internal/repository"
 	"rif/internal/router"
 	"rif/internal/service"
+	"rif/internal/web/renderer"
 )
 
 func main() {
@@ -28,10 +29,12 @@ func main() {
 	nodeService := service.NewNodeService(nodeRepo)
 	taxonomyService := service.NewTaxonomyService(termRepo, classifierRepo)
 	authService := service.NewAuthService(db)
-	viewService := service.NewViewService(nodeService, taxonomyService, authService)
+
+	// Renderer
+	rnd := renderer.New(nodeService, taxonomyService, authService)
 
 	// Handlers & Middleware
-	handler := handlers.NewHandler(nodeService, taxonomyService, authService, viewService)
+	handler := handlers.NewHandler(nodeService, taxonomyService, authService, rnd)
 	mw := middleware.New(authService, commentRepo)
 
 	// Router

@@ -16,8 +16,8 @@
     <div class="block">
         <h1>Главы</h1>
         <ul class="sidebar">
-            {{range .Heads}}
-            <li><a href="{{urlTermView .ID}}">{{.Desc}}</a></li>
+            {{range fetchHeads}}
+            <li><a href="{{urlTermView .ID}}">{{if .Desc}}{{.Desc}}{{else}}{{.Name}}{{end}}</a></li>
             {{else}}
             <li>Нет глав</li>
             {{end}}
@@ -28,7 +28,7 @@
     <div class="block">
         <h1>Темы</h1>
         <ul class="sidebar">
-            {{range .Tags}}
+            {{range fetchTags}}
             <li><a href="{{urlTermView .ID}}">{{.Name}}</a></li>
             {{else}}
             <li>Нет тем</li>
@@ -36,17 +36,17 @@
         </ul>
     </div>
 
-    <!-- RandomNode Verse Block -->
-    {{if .RandomNode}}
+    <!-- Random Verse Block -->
+    {{with fetchRandom}}
     <div class="block">
         <h1>Случайный стих</h1>
         <div class="entry">
             <div class="node">
                 <div class="text">
-                    {{.RandomNode.Text}}
+                    {{.Text}}
                 </div>
                 <div class="actions">
-                    <a href="{{urlNodeView .RandomNode.ID}}">Читать далее...</a>
+                    <a href="{{urlNodeView .ID}}">Читать далее...</a>
                 </div>
             </div>
         </div>
@@ -54,12 +54,12 @@
     {{end}}
 
     <!-- Stats Block -->
-    {{if .Stats}}
+    {{with fetchStats}}
     <div class="block">
         <h1>Статистика</h1>
         <div class="entry">
-            <p>Опубликовано: {{.Stats.publish}}</p>
-            <p>Всего: {{.Stats.all}}</p>
+            <p>Опубликовано: {{.publish}}</p>
+            <p>Всего: {{.all}}</p>
         </div>
     </div>
     {{end}}

@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"rif/internal/consts/errs"
 	"rif/internal/consts/keys"
@@ -8,8 +9,6 @@ import (
 	"rif/internal/models"
 	"rif/internal/web"
 	"rif/internal/web/pagination"
-	"rif/internal/web/renderer"
-	"rif/internal/web/urls"
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
@@ -35,7 +34,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(uid)
 	data.Title = TitleMain
 	data.Headline = HeadlineNew
 	data.Nodes = nodes
@@ -43,7 +42,7 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 	data.TotalPages = pagination.CalculateTotalPages(total, limit)
 	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, web.PageNodeList, data)
 }
 
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
@@ -67,7 +66,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(uid)
 	data.Title = TitleSearch + query
 	data.Headline = HeadlineSearch + query
 	data.Nodes = nodes
@@ -75,7 +74,7 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	data.TotalPages = pagination.CalculateTotalPages(total, limit)
 	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, web.PageNodeList, data)
 }
 
 func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
@@ -106,13 +105,13 @@ func (h *Handler) NodeView(w http.ResponseWriter, r *http.Request) {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(uid)
 	data.Title = node.Title
 	data.Node = node
 	data.Next = next
 	data.Prev = prev
 
-	renderer.Render(w, web.PageNodeDetail, data)
+	h.Renderer.Render(w, web.PageNodeDetail, data)
 }
 
 func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
@@ -134,7 +133,7 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		http.Redirect(w, r, urls.NodeView(node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeView, node.ID), http.StatusSeeOther)
 		return
 	}
 
@@ -144,11 +143,11 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(uid)
 	data.Title = TitleAddNode
-	data.Action = urls.NodeAdd()
+	data.Action = web.PathNodeAdd
 
-	renderer.Render(w, web.PageNodeForm, data)
+	h.Renderer.Render(w, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
@@ -180,7 +179,7 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		http.Redirect(w, r, urls.NodeView(node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeView, node.ID), http.StatusSeeOther)
 		return
 	}
 
@@ -190,12 +189,12 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 		uid, _ = strconv.ParseInt(idStr, 10, 64)
 	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(uid)
 	data.Title = TitleEditNode
 	data.Node = node
-	data.Action = urls.NodeEdit(id)
+	data.Action = fmt.Sprintf(web.PathNodeEdit, id)
 
-	renderer.Render(w, web.PageNodeForm, data)
+	h.Renderer.Render(w, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {
@@ -210,5 +209,5 @@ func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, urls.Home(), http.StatusSeeOther)
+	http.Redirect(w, r, web.PathHome, http.StatusSeeOther)
 }

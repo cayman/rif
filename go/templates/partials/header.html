@@ -2,9 +2,9 @@
 <div id="header">
     <div class="verse">
         <ul class="slider">
-            {{if .HeaderNode}}
+            {{with fetchHeaderNode}}
             <li>
-                {{.HeaderNode.Text}}
+                {{.Text}}
             </li>
             {{else}}
             <li>

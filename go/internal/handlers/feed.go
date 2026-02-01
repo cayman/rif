@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"encoding/xml"
+	"fmt"
 	"net/http"
 	"rif/internal/consts/domains"
 	"rif/internal/models"
 	"rif/internal/web"
-	"rif/internal/web/urls"
 	"time"
 )
 
@@ -49,7 +49,7 @@ func (h *Handler) Feed(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for _, node := range nodes {
-		absLink := domains.BaseURL + urls.NodeView(node.ID)
+		absLink := domains.BaseURL + fmt.Sprintf(web.PathNodeView, node.ID)
 		item := RSSItem{
 			Title:       node.Title,
 			Link:        absLink,

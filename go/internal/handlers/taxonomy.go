@@ -7,7 +7,6 @@ import (
 	"rif/internal/consts/params"
 	"rif/internal/web"
 	"rif/internal/web/pagination"
-	"rif/internal/web/renderer"
 	"strconv"
 
 	"github.com/go-chi/chi/v5"
@@ -43,12 +42,8 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 	classifier, _ := h.TaxonomyService.GetClassifier(id)
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(userID)
 	data.Title = classifier.Name
 	data.Headline = classifier.Name
 	data.Nodes = nodes
@@ -56,7 +51,7 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 	data.TotalPages = pagination.CalculateTotalPages(total, limit)
 	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, web.PageNodeList, data)
 }
 
 func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
@@ -87,12 +82,8 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.ViewService.GetCommonData(uid)
+	data := h.NewPageData(userID)
 	data.Title = term.Name
 	data.Headline = term.Name
 	data.CurrentTerm = term // Pass term object
@@ -101,5 +92,5 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 	data.TotalPages = pagination.CalculateTotalPages(total, limit)
 	data.Paginator = pagination.Make(page, data.TotalPages)
 
-	renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, web.PageNodeList, data)
 }
