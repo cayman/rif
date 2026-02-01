@@ -9,7 +9,7 @@ import (
 type BaseData struct {
 	Title       string
 	Headline    string
-	User        interface{}
+	UserID      interface{}
 	CurrentTerm *models.Term // Context for menu highlighting
 }
 

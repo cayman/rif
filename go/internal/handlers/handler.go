@@ -30,7 +30,7 @@ func NewHandler(
 // NewBaseData creates a base data structure with user info and title
 func (h *Handler) NewBaseData(userID interface{}, title string) dto.BaseData {
 	return dto.BaseData{
-		User:  userID,
-		Title: title,
+		UserID: userID,
+		Title:  title,
 	}
 }
