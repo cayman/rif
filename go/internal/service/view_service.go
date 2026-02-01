@@ -1,0 +1,58 @@
+package service
+
+import (
+	"rif/internal/consts"
+	"rif/internal/dto"
+)
+
+type ViewService struct {
+	NodeService     *NodeService
+	TaxonomyService *TaxonomyService
+	AuthService     *AuthService
+}
+
+func NewViewService(nodeService *NodeService, taxonomyService *TaxonomyService, authService *AuthService) *ViewService {
+	return &ViewService{
+		NodeService:     nodeService,
+		TaxonomyService: taxonomyService,
+		AuthService:     authService,
+	}
+}
+
+func (s *ViewService) GetCommonData(userID interface{}) dto.PageData {
+	var data dto.PageData
+	data.User = userID
+
+	role := "guest"
+	if userID != nil {
+		if id, ok := userID.(int64); ok {
+			user, err := s.AuthService.GetUser(id)
+			if err == nil {
+				role = user.Role
+			}
+		}
+	}
+
+	// 1. Menu Data
+	classifiers, _ := s.TaxonomyService.GetClassifiersByRole(role)
+	data.Classifiers = classifiers
+
+	// 2. Sidebar Data
+	heads, _ := s.TaxonomyService.GetTerms(consts.ClassifierHeadID)
+	data.Heads = heads
+
+	tags, _ := s.TaxonomyService.GetTermsWithCloud(consts.ClassifierTagID)
+	data.Tags = tags
+
+	randomNode, _ := s.NodeService.GetRandomNode()
+	data.Random = randomNode
+
+	stats, _ := s.NodeService.GetStats()
+	data.Stats = stats
+
+	// 3. Header Data
+	headerNode, _ := s.NodeService.GetRandomNode()
+	data.HeaderNode = headerNode
+
+	return data
+}

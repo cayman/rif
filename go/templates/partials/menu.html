@@ -1,0 +1,28 @@
+{{define "menu"}}
+<div id="menu">
+    <ul class="navigation">
+        <li><a href="{{urlHome}}">Главная</a></li>
+
+        <!-- Classifiers Menu -->
+        {{range .Classifiers}}
+        <li>
+            <a href="{{urlClassifierView .ID}}">{{.Name}}</a>
+            {{if .Terms}}
+            <ul>
+                {{range .Terms}}
+                <li><a href="{{urlTermView .ID}}">{{.Name}}</a></li>
+                {{end}}
+            </ul>
+            {{end}}
+        </li>
+        {{end}}
+
+        {{if .User}}
+        <li><a href="{{urlNodeAdd}}">Добавить</a></li>
+        <li><a href="{{urlLogout}}">Выход</a></li>
+        {{else}}
+        <li><a href="{{urlLogin}}">Вход</a></li>
+        {{end}}
+    </ul>
+</div>
+{{end}}

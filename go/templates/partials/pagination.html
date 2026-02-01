@@ -1,0 +1,25 @@
+{{define "pagination"}}
+{{if gt .TotalPages 1}}
+<div id="paginator">
+    <div class="page">
+        {{if gt .Page 1}}
+        <a href="?page={{sub .Page 1}}">&laquo; Назад</a>
+        {{end}}
+
+        {{range .Paginator}}
+            {{if .IsEllipsis}}
+                <span>...</span>
+            {{else if .IsActive}}
+                <b>{{.Number}}</b>
+            {{else}}
+                <a href="?page={{.Number}}">{{.Number}}</a>
+            {{end}}
+        {{end}}
+
+        {{if lt .Page .TotalPages}}
+        <a href="?page={{add .Page 1}}">Вперед &raquo;</a>
+        {{end}}
+    </div>
+</div>
+{{end}}
+{{end}}

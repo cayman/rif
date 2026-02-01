@@ -9,7 +9,27 @@ class CommentController extends Zend_Controller_Action {
         'download',
         'tube',
         'crypto',
-        'vibrator'
+        '.net',
+        '.com',
+        'darknet',
+        'www',
+        'casino',
+        'poker',
+        'viagra',
+        'vibra',
+        'sex',
+        'cock',
+        'porn',
+        'erotic',
+        'lesbian',
+        'teenage',
+        'adult',
+        'movie',
+        'movie'.
+        'pics',
+        'секс',
+        'порн',
+        'эрот'
     );
 
     public function init() {

@@ -1,0 +1,68 @@
+{{define "sidebar"}}
+<div id="rightbox" class="contentbox">
+
+    <!-- Search Block -->
+    <div class="block">
+        <h1>Поиск</h1>
+        <div class="entry">
+            <form action="{{urlSearch}}" method="get">
+                <input type="text" name="q" placeholder="Поиск...">
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Heads Block -->
+    <div class="block">
+        <h1>Главы</h1>
+        <ul class="sidebar">
+            {{range .Heads}}
+            <li><a href="{{urlTermView .ID}}">{{.Desc}}</a></li>
+            {{else}}
+            <li>Нет глав</li>
+            {{end}}
+        </ul>
+    </div>
+
+    <!-- Tags Block -->
+    <div class="block">
+        <h1>Темы</h1>
+        <ul class="sidebar">
+            {{range .Tags}}
+            <li><a href="{{urlTermView .ID}}">{{.Name}}</a></li>
+            {{else}}
+            <li>Нет тем</li>
+            {{end}}
+        </ul>
+    </div>
+
+    <!-- Random Verse Block -->
+    {{if .Random}}
+    <div class="block">
+        <h1>Случайный стих</h1>
+        <div class="entry">
+            <div class="node">
+                <div class="text">
+                    {{.Random.Text}}
+                </div>
+                <div class="actions">
+                    <a href="{{urlNodeView .Random.ID}}">Читать далее...</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- Stats Block -->
+    {{if .Stats}}
+    <div class="block">
+        <h1>Статистика</h1>
+        <div class="entry">
+            <p>Опубликовано: {{.Stats.publish}}</p>
+            <p>Всего: {{.Stats.all}}</p>
+        </div>
+    </div>
+    {{end}}
+
+</div>
+{{end}}

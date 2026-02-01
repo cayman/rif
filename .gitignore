@@ -8,3 +8,6 @@
 library/**
 vendor/**
 data/**
+db/**
+init.sql
+.env

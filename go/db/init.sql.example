@@ -1,0 +1,305 @@
+-- phpMyAdmin SQL Dump
+-- version 3.5.8.2
+-- http://www.phpmyadmin.net
+--
+-- Хост: localhost
+-- Время создания: Дек 05 2014 г., 16:29
+-- Версия сервера: 5.5.31
+-- Версия PHP: 5.2.17
+
+SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8 */;
+
+--
+-- База данных: `zakirovr_rif`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `comment`
+--
+
+CREATE TABLE IF NOT EXISTS `comment` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `node_id` int(11) NOT NULL,
+  `date` datetime NOT NULL,
+  `name` varchar(256) NOT NULL,
+  `text` text NOT NULL,
+  `ip` varchar(64) NOT NULL COMMENT 'IP адрес',
+  `level` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `node_id_index` (`node_id`),
+  KEY `date_index` (`date`),
+  KEY `ip_index` (`ip`),
+  KEY `level_index` (`level`)
+) ENGINE=MyISAM  DEFAULT CHARSET=cp1251 COMMENT='Комментарии' AUTO_INCREMENT=306 ;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `comment_level`
+--
+
+CREATE TABLE IF NOT EXISTS `comment_level` (
+  `id` int(11) NOT NULL COMMENT 'ID',
+  `name` varchar(32) NOT NULL COMMENT 'Название',
+  `desc` varchar(32) NOT NULL COMMENT 'Описание',
+  `role` varchar(8) NOT NULL COMMENT 'Роль',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name_index` (`name`),
+  KEY `role_index` (`role`)
+) ENGINE=MyISAM DEFAULT CHARSET=cp1251;
+
+--
+-- Дамп данных таблицы `comment_level`
+--
+
+INSERT INTO `comment_level` (`id`, `name`, `desc`, `role`) VALUES
+(1, 'Уровень спама 1 - Скрыть', 'Уровень спама 1 - Скрыть', 'reader'),
+(2, 'Уровень спама 2 - Глупость', 'Уровень спама 2 - Глупость', 'reader'),
+(3, 'Уровень спама 3 - Реклама', 'Уровень спама 3 - Реклама', 'editor'),
+(4, 'Уровень спама 4 - Спам', 'Уровень спама 4 - Спам', 'admin'),
+(5, 'Уровень спама 5 - Атака', 'Уровень спама 5 - Атака', 'admin'),
+(0, 'Не спам', 'Видимый', 'guest');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `node`
+--
+
+CREATE TABLE IF NOT EXISTS `node` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'ID',
+  `type_id` tinyint(4) NOT NULL COMMENT 'Тип',
+  `date` datetime NOT NULL COMMENT 'Дата',
+  `title` varchar(256) DEFAULT NULL COMMENT 'Заголовок',
+  `text` text NOT NULL COMMENT 'Основной текст',
+  `pic` varchar(128) DEFAULT NULL COMMENT 'Рисунок',
+  `key` varchar(512) NOT NULL COMMENT 'Ключи',
+  `desc` varchar(1024) NOT NULL COMMENT 'Описание',
+  `hide` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Удален',
+  PRIMARY KEY (`id`),
+  KEY `type_id` (`type_id`),
+  KEY `date_index` (`date`),
+  FULLTEXT KEY `text_index` (`text`)
+) ENGINE=MyISAM  DEFAULT CHARSET=cp1251 COMMENT='Материал' AUTO_INCREMENT=1352 ;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `node_term`
+--
+
+CREATE TABLE IF NOT EXISTS `node_term` (
+  `node_id` int(11) NOT NULL COMMENT 'ID материала',
+  `term_id` int(11) NOT NULL COMMENT 'ID термина',
+  `term_value` varchar(256) DEFAULT NULL COMMENT 'Значение термина',
+  KEY `primary_index` (`node_id`,`term_id`),
+  KEY `term_id_index` (`term_id`),
+  KEY `node_id_index` (`node_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=cp1251 COMMENT='Связь материала и таксономии';
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `node_type`
+--
+
+CREATE TABLE IF NOT EXISTS `node_type` (
+  `id` tinyint(4) NOT NULL COMMENT 'ID',
+  `name` varchar(64) NOT NULL COMMENT 'Название',
+  `desc` varchar(256) NOT NULL COMMENT 'Описание',
+  `code` varchar(16) NOT NULL COMMENT 'Код',
+  `text_rows` tinyint(2) NOT NULL DEFAULT '20' COMMENT 'Количество строк текста',
+  `comment` tinyint(1) NOT NULL DEFAULT '1',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code_index` (`code`),
+  UNIQUE KEY `name_index` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=cp1251 COMMENT='Типы материалов';
+
+--
+-- Дамп данных таблицы `node_type`
+--
+
+INSERT INTO `node_type` (`id`, `name`, `desc`, `code`, `text_rows`, `comment`) VALUES
+(1, 'Стихи', 'Стихотворения', 'verse', 9, 1),
+(2, 'Статьи', 'Статьи, Информация и т.д', 'article', 30, 1),
+(3, 'Анонс', 'Анонс', 'notice', 20, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `node_type_classifier`
+--
+
+CREATE TABLE IF NOT EXISTS `node_type_classifier` (
+  `type_id` tinyint(4) NOT NULL COMMENT 'Тип материала',
+  `class_id` tinyint(4) NOT NULL COMMENT 'Классификатор',
+  `required` tinyint(1) NOT NULL DEFAULT '0',
+  `default_term_id` int(11) DEFAULT NULL COMMENT 'Термин по умолчанию для материала',
+  PRIMARY KEY (`type_id`,`class_id`),
+  KEY `type_id_index` (`type_id`),
+  KEY `class_id_index` (`class_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=cp1251 COMMENT='Классификатор для каждого типа материала';
+
+--
+-- Дамп данных таблицы `node_type_classifier`
+--
+
+INSERT INTO `node_type_classifier` (`type_id`, `class_id`, `required`, `default_term_id`) VALUES
+(1, 1, 1, NULL),
+(1, 2, 1, 10),
+(1, 3, 1, NULL),
+(1, 4, 0, NULL),
+(1, 5, 0, NULL),
+(1, 6, 0, NULL),
+(1, 7, 0, NULL),
+(1, 8, 0, NULL),
+(1, 9, 0, NULL),
+(1, 10, 0, NULL),
+(2, 2, 1, 10),
+(2, 4, 0, NULL),
+(2, 6, 0, NULL),
+(2, 8, 0, NULL),
+(2, 9, 1, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `taxonomy_classifier`
+--
+
+CREATE TABLE IF NOT EXISTS `taxonomy_classifier` (
+  `id` tinyint(4) NOT NULL AUTO_INCREMENT COMMENT 'ID',
+  `name` varchar(64) NOT NULL COMMENT 'Название',
+  `desc` varchar(256) NOT NULL COMMENT 'Описание',
+  `code` varchar(32) NOT NULL COMMENT 'Код',
+  `order` tinyint(4) NOT NULL,
+  `autocomplete` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Автозаполняемый',
+  `multiple` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Множественность',
+  `value_type` varchar(8) DEFAULT NULL COMMENT 'Тип значения',
+  `value_name` varchar(16) DEFAULT NULL COMMENT 'Название значения',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code_index` (`code`),
+  UNIQUE KEY `name_index` (`name`)
+) ENGINE=InnoDB  DEFAULT CHARSET=cp1251 COMMENT='Классификатор (Таксономии)' AUTO_INCREMENT=11 ;
+
+--
+-- Дамп данных таблицы `taxonomy_classifier`
+--
+
+INSERT INTO `taxonomy_classifier` (`id`, `name`, `desc`, `code`, `order`, `autocomplete`, `multiple`, `value_type`, `value_name`) VALUES
+(1, 'Главы', 'Список глав', 'head', 1, 0, 0, NULL, NULL),
+(2, 'Видимость', 'Уровни видимости', 'visibility', 3, 0, 0, NULL, NULL),
+(3, 'Источники', 'Источник материала', 'source', 4, 0, 0, 'decimal', 'Страница'),
+(4, 'Темы', 'Тематика', 'tag', 2, 1, 1, NULL, NULL),
+(5, 'Оценка', 'Оценки', 'rating', 10, 0, 0, 'decimal', 'Значение'),
+(6, 'Задачи', 'Текущие задачи', 'task', 5, 0, 0, 'varchar', 'Сделать'),
+(7, 'Книги', 'Стихи для книги', 'book', 9, 0, 0, 'varchar', 'Страница'),
+(8, 'Связи', 'Связи материалов, группы, аналогии', 'relation', 7, 1, 1, NULL, NULL),
+(9, 'Публикации', 'Публикация в разделах сайта', 'publish', 6, 1, 1, NULL, NULL),
+(10, 'Особые формы', 'Стихотворные формы отличные от рифмы вида абаб, аабб', 'form', 8, 0, 0, NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `taxonomy_classifier_access`
+--
+
+CREATE TABLE IF NOT EXISTS `taxonomy_classifier_access` (
+  `class_id` tinyint(4) NOT NULL COMMENT 'Классификатор',
+  `role` varchar(8) NOT NULL COMMENT 'Роле',
+  `hide_value` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Скрыть значение',
+  PRIMARY KEY (`class_id`,`role`),
+  KEY `role_index` (`role`),
+  KEY `class_id_index` (`class_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=cp1251;
+
+--
+-- Дамп данных таблицы `taxonomy_classifier_access`
+--
+
+INSERT INTO `taxonomy_classifier_access` (`class_id`, `role`, `hide_value`) VALUES
+(1, 'guest', 0),
+(1, 'reader', 0),
+(2, 'reader', 0),
+(3, 'reader', 1),
+(4, 'guest', 0),
+(4, 'reader', 0),
+(5, 'guest', 0),
+(5, 'reader', 0),
+(9, 'guest', 0),
+(9, 'reader', 0);
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `taxonomy_term`
+--
+
+CREATE TABLE IF NOT EXISTS `taxonomy_term` (
+  `class_id` tinyint(4) NOT NULL COMMENT 'Классификатор',
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT 'ID',
+  `name` varchar(64) NOT NULL COMMENT 'Название',
+  `title` varchar(256) NOT NULL COMMENT 'Заголовок',
+  `desc` text COMMENT 'Описание',
+  `pic` varchar(32) DEFAULT NULL COMMENT 'Рисунок',
+  `date` datetime DEFAULT NULL COMMENT 'Дата',
+  `order` int(11) DEFAULT NULL COMMENT 'Порядок',
+  PRIMARY KEY (`id`),
+  KEY `class_id_index` (`class_id`),
+  KEY `order_index` (`order`),
+  KEY `name_index` (`name`)
+) ENGINE=InnoDB  DEFAULT CHARSET=cp1251 COMMENT='Словарь (Термины классификатора)' AUTO_INCREMENT=249 ;
+
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `taxonomy_term_access`
+--
+
+CREATE TABLE IF NOT EXISTS `taxonomy_term_access` (
+  `term_id` int(11) NOT NULL COMMENT 'ID',
+  `role` varchar(8) NOT NULL COMMENT 'Роле',
+  UNIQUE KEY `primary_index` (`term_id`,`role`),
+  KEY `role_index` (`role`),
+  KEY `term_id_index` (`term_id`)
+) ENGINE=MyISAM DEFAULT CHARSET=cp1251 COMMENT='Права на термины таксономии';
+
+--
+-- Дамп данных таблицы `taxonomy_term_access`
+--
+
+INSERT INTO `taxonomy_term_access` (`term_id`, `role`) VALUES
+(30, 'guest'),
+(30, 'reader'),
+(31, 'reader');
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `user`
+--
+
+CREATE TABLE IF NOT EXISTS `user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `login` varchar(16) NOT NULL,
+  `password` varchar(16) NOT NULL,
+  `name` varchar(32) NOT NULL,
+  `role` varchar(8) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `login_index` (`login`),
+  KEY `role_index` (`role`)
+) ENGINE=MyISAM  DEFAULT CHARSET=cp1251 AUTO_INCREMENT=6 ;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
