@@ -6,6 +6,7 @@ import (
 	"rif/internal/consts/errs"
 	"rif/internal/consts/keys"
 	"rif/internal/consts/params"
+	"rif/internal/dto"
 	"rif/internal/models"
 	"rif/internal/web"
 	"rif/internal/web/pagination"
@@ -29,18 +30,17 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.NewPageData(uid)
-	data.Title = TitleMain
-	data.Headline = HeadlineNew
-	data.Nodes = nodes
-	data.Page = page
-	data.TotalPages = pagination.CalculateTotalPages(total, limit)
-	data.Paginator = pagination.Make(page, data.TotalPages)
+	base := h.NewBaseData(userID, TitleMain)
+	base.Headline = HeadlineNew
+
+	data := dto.ListPage{
+		BaseData:   base,
+		Nodes:      nodes,
+		Page:       page,
+		TotalPages: pagination.CalculateTotalPages(total, limit),
+		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+	}
 
 	h.Renderer.Render(w, web.PageNodeList, data)
 }
@@ -61,18 +61,17 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.NewPageData(uid)
-	data.Title = TitleSearch + query
-	data.Headline = HeadlineSearch + query
-	data.Nodes = nodes
-	data.Page = page
-	data.TotalPages = pagination.CalculateTotalPages(total, limit)
-	data.Paginator = pagination.Make(page, data.TotalPages)
+	base := h.NewBaseData(userID, TitleSearch+query)
+	base.Headline = HeadlineSearch + query
+
+	data := dto.ListPage{
+		BaseData:   base,
+		Nodes:      nodes,
+		Page:       page,
+		TotalPages: pagination.CalculateTotalPages(total, limit),
+		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+	}
 
 	h.Renderer.Render(w, web.PageNodeList, data)
 }
@@ -100,16 +99,15 @@ func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
 	prev, _ := h.NodeService.GetPrevNode(node.Date, termID)
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.NewPageData(uid)
-	data.Title = node.Title
-	data.Node = node
-	data.Next = next
-	data.Prev = prev
+	base := h.NewBaseData(userID, node.Title)
+
+	data := dto.NodePage{
+		BaseData: base,
+		Node:     node,
+		Next:     next,
+		Prev:     prev,
+	}
 
 	h.Renderer.Render(w, web.PageNodeDetail, data)
 }
@@ -138,14 +136,13 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.NewPageData(uid)
-	data.Title = TitleAddNode
-	data.Action = web.PathNodeAdd
+	base := h.NewBaseData(userID, TitleAddNode)
+
+	data := dto.FormPage{
+		BaseData: base,
+		Action:   web.PathNodeAdd,
+	}
 
 	h.Renderer.Render(w, web.PageNodeForm, data)
 }
@@ -184,15 +181,14 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID := r.Context().Value(keys.UserID)
-	var uid int64
-	if idStr, ok := userID.(string); ok {
-		uid, _ = strconv.ParseInt(idStr, 10, 64)
-	}
 
-	data := h.NewPageData(uid)
-	data.Title = TitleEditNode
-	data.Node = node
-	data.Action = fmt.Sprintf(web.PathNodeEdit, id)
+	base := h.NewBaseData(userID, TitleEditNode)
+
+	data := dto.FormPage{
+		BaseData: base,
+		Node:     node,
+		Action:   fmt.Sprintf(web.PathNodeEdit, id),
+	}
 
 	h.Renderer.Render(w, web.PageNodeForm, data)
 }

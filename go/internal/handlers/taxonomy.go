@@ -5,6 +5,7 @@ import (
 	"rif/internal/consts/errs"
 	"rif/internal/consts/keys"
 	"rif/internal/consts/params"
+	"rif/internal/dto"
 	"rif/internal/web"
 	"rif/internal/web/pagination"
 	"strconv"
@@ -43,13 +44,16 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	data := h.NewPageData(userID)
-	data.Title = classifier.Name
-	data.Headline = classifier.Name
-	data.Nodes = nodes
-	data.Page = page
-	data.TotalPages = pagination.CalculateTotalPages(total, limit)
-	data.Paginator = pagination.Make(page, data.TotalPages)
+	base := h.NewBaseData(userID, classifier.Name)
+	base.Headline = classifier.Name
+
+	data := dto.ListPage{
+		BaseData:   base,
+		Nodes:      nodes,
+		Page:       page,
+		TotalPages: pagination.CalculateTotalPages(total, limit),
+		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+	}
 
 	h.Renderer.Render(w, web.PageNodeList, data)
 }
@@ -83,14 +87,17 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	data := h.NewPageData(userID)
-	data.Title = term.Name
-	data.Headline = term.Name
-	data.CurrentTerm = term // Pass term object
-	data.Nodes = nodes
-	data.Page = page
-	data.TotalPages = pagination.CalculateTotalPages(total, limit)
-	data.Paginator = pagination.Make(page, data.TotalPages)
+	base := h.NewBaseData(userID, term.Name)
+	base.Headline = term.Name
+	base.CurrentTerm = term
+
+	data := dto.ListPage{
+		BaseData:   base,
+		Nodes:      nodes,
+		Page:       page,
+		TotalPages: pagination.CalculateTotalPages(total, limit),
+		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+	}
 
 	h.Renderer.Render(w, web.PageNodeList, data)
 }

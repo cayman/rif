@@ -27,9 +27,10 @@ func NewHandler(
 	}
 }
 
-// NewPageData creates a base PageData with user info
-func (h *Handler) NewPageData(userID interface{}) dto.PageData {
-	return dto.PageData{
-		User: userID,
+// NewBaseData creates a base data structure with user info and title
+func (h *Handler) NewBaseData(userID interface{}, title string) dto.BaseData {
+	return dto.BaseData{
+		User:  userID,
+		Title: title,
 	}
 }

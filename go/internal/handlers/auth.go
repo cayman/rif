@@ -17,7 +17,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 		user, err := h.AuthService.Authenticate(username, password)
 		if err != nil {
-			data := dto.PageData{Error: errs.InvalidCredentials}
+			data := dto.FormPage{
+				BaseData: dto.BaseData{},
+				Error:    errs.InvalidCredentials,
+			}
 			h.Renderer.Render(w, web.PageLogin, data)
 			return
 		}

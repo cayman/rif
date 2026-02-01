@@ -5,27 +5,35 @@ import (
 	"rif/internal/web/pagination"
 )
 
-// PageData holds data for rendering templates
-type PageData struct {
-	Title    string
-	Headline string
-	User     interface{} // User ID or User object
+// BaseData contains common fields for all pages
+type BaseData struct {
+	Title       string
+	Headline    string
+	User        interface{}
+	CurrentTerm *models.Term // Context for menu highlighting
+}
 
-	// Content
-	Nodes []models.Node
-	Node  *models.Node
-	Next  *models.Node
-	Prev  *models.Node
-
-	// Current Context
-	CurrentTerm *models.Term // For TermView
-
-	// Pagination
+// ListPage for pages with a list of nodes (Index, Search, Taxonomy)
+type ListPage struct {
+	BaseData   // Embedded
+	Nodes      []models.Node
 	Page       int
 	TotalPages int
 	Paginator  []pagination.PageItem
+}
 
-	// Form
-	Action string
-	Error  string
+// NodePage for single node view
+type NodePage struct {
+	BaseData // Embedded
+	Node     *models.Node
+	Next     *models.Node
+	Prev     *models.Node
+}
+
+// FormPage for editing/creating
+type FormPage struct {
+	BaseData              // Embedded
+	Node     *models.Node // Optional, for edit
+	Action   string
+	Error    string
 }
