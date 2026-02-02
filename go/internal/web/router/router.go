@@ -21,7 +21,7 @@ func New(handler *handlers.Handler, mw *appMiddleware.Middleware) *chi.Mux {
 	r.Use(mw.Auth)
 
 	// Cache middleware for guests
-	cache := mw.CachePage()
+	cache := mw.CachePage
 
 	r.With(cache).Get(web.PathHome, handler.Index)
 	r.Get(web.PathFeed, handler.Feed) // Feed usually not cached or cached differently

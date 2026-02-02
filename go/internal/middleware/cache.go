@@ -1,53 +1,41 @@
 package middleware
 
 import (
-	"log"
 	"net/http"
 	"rif/internal/cache"
 	"rif/internal/consts/keys"
+	"rif/internal/web"
 )
 
 // CachePage middleware caches GET requests for guests
-func (m *Middleware) CachePage() func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// If cache is disabled or request is not cacheable
-			if m.PagesCache == nil || r.Method != http.MethodGet || r.Context().Value(keys.UserID) != nil {
-				next.ServeHTTP(w, r)
-				return
-			}
+func (m *Middleware) CachePage(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// If cache is disabled or request is not cacheable
+		if m.PagesCache == nil || r.Method != http.MethodGet || r.Context().Value(keys.UserID) != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
 
-			cacheKey := r.URL.String()
+		requestURL := r.URL.String()
+		cw := cache.NewCachedResponseWriter(w)
 
-			// Try to serve from cache
-			if header, body, ok := m.PagesCache.GetResponse(cacheKey); ok {
-				for key, values := range header {
-					for _, value := range values {
-						w.Header().Add(key, value)
-					}
-				}
-				w.WriteHeader(http.StatusOK)
-				if _, err := w.Write(body); err != nil {
-					log.Printf("Failed to write cached response: %v", err)
-				}
-				return
-			}
+		// Try to serve from cache
+		if header, body, ok := m.PagesCache.Find(requestURL); ok {
+			cw.Header().Set(web.HeaderXCache, web.CacheHit) // Set header before writing response
+			cw.WriteResponse(header, body)
+			return
+		}
 
-			// Record response
-			recorder := &cache.ResponseRecorder{
-				ResponseWriter: w,
-			}
+		// If not in cache, proceed with handler using our recorder (cw)
+		next.ServeHTTP(cw, r)
 
-			next.ServeHTTP(recorder, r)
-
-			// Save to cache only if OK
-			if recorder.StatusCode == http.StatusOK {
-				m.PagesCache.SetResponse(
-					cacheKey,
-					recorder.Header().Clone(),
-					recorder.Body.Bytes(),
-				)
-			}
-		})
-	}
+		// Save to cache only if OK
+		if cw.StatusCode == http.StatusOK {
+			m.PagesCache.Save(
+				requestURL,
+				cw.Header().Clone(),
+				cw.Body.Bytes(),
+			)
+		}
+	})
 }
