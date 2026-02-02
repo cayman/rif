@@ -6,6 +6,7 @@ import (
 	"rif/internal/models"
 
 	"github.com/gorilla/securecookie"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
@@ -17,7 +18,7 @@ type AuthService struct {
 func NewAuthService(db *gorm.DB, hashKey []byte) *AuthService {
 	return &AuthService{
 		DB: db,
-		sc: securecookie.New(hashKey, nil), // Block key is nil (no encryption, just signing)
+		sc: securecookie.New(hashKey, nil),
 	}
 }
 
@@ -31,12 +32,31 @@ func (s *AuthService) Authenticate(username, password string) (*models.User, err
 		return nil, err
 	}
 
-	// TODO: Use bcrypt
-	if user.Password != password {
-		return nil, errors.New(errs.InvalidCredentials)
+	// 1. Try to compare as bcrypt hash
+	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+	if err == nil {
+		// Password match
+		return &user, nil
 	}
 
-	return &user, nil
+	// 2. If bcrypt failed, check if it is a legacy plain text password
+	if user.Password == password {
+		// Match found! Upgrade to bcrypt immediately
+		hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+		if err != nil {
+			return nil, err // Should not happen
+		}
+
+		user.Password = string(hashed)
+		if err := s.DB.Save(&user).Error; err != nil {
+			// If save fails, we still allow login, but migration failed
+			// Log error here if logger available
+		}
+
+		return &user, nil
+	}
+
+	return nil, errors.New(errs.InvalidCredentials)
 }
 
 func (s *AuthService) GetUser(id int64) (*models.User, error) {
