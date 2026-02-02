@@ -2,14 +2,14 @@
 
 <!-- Term Info -->
 {{if .CurrentTerm}}
-<div class="term-info">
+<div class="term-info" style="text-align: center;">
     {{if .CurrentTerm.Pic}}
-    <div class="term-pic">
+    <div class="term-pic" style="margin-bottom: 15px;">
         <img src="/pic/{{.CurrentTerm.Pic}}" alt="{{.CurrentTerm.Title}}">
     </div>
     {{end}}
     <div class="term-desc">
-        {{.CurrentTerm.Desc | nl2br}}
+        {{.CurrentTerm.Desc }}
     </div>
 </div>
 <hr>
