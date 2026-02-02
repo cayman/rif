@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"math/rand"
 	"rif/internal/models"
 	"time"
 
@@ -65,7 +66,9 @@ func (r *NodeRepository) FindByTermsPaginated(termIDs []int64, page, limit int) 
 		Where("node_term.term_id IN ? AND node.hide = ?", termIDs, false).
 		Group("node.id")
 
-	r.DB.Table("(?) as sub", query.Select("node.id")).Count(&total)
+	if err := r.DB.Table("(?) as sub", query.Select("node.id")).Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
 
 	err := r.DB.Joins("JOIN node_term ON node_term.node_id = node.id").
 		Where("node_term.term_id IN ? AND node.hide = ?", termIDs, false).
@@ -89,7 +92,9 @@ func (r *NodeRepository) SearchNodes(query string, page, limit int) ([]models.No
 	searchQuery := "%" + query + "%"
 	db := r.DB.Model(&models.Node{}).Where("hide = 0 AND (title LIKE ? OR text LIKE ?)", searchQuery, searchQuery)
 
-	db.Count(&total)
+	if err := db.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
 
 	err := db.Order("date DESC").
 		Limit(limit).
@@ -188,19 +193,38 @@ func (r *NodeRepository) SaveTerms(nodeID int64, termIDs []int64) error {
 }
 
 func (r *NodeRepository) FindRandomByType(typeID int64) (*models.Node, error) {
+	var count int64
+	err := r.DB.Model(&models.Node{}).Where("type_id = ? AND hide = 0", typeID).Count(&count).Error
+	if err != nil {
+		return nil, err
+	}
+
+	if count == 0 {
+		return nil, gorm.ErrRecordNotFound
+	}
+
+	offset := rand.Int63n(count)
+
 	var node models.Node
-	err := r.DB.Where("type_id = ? AND hide = 0", typeID).Order("RAND()").
+	err = r.DB.Where("type_id = ? AND hide = 0", typeID).
+		Offset(int(offset)).
+		Limit(1).
 		Preload("Terms").
 		Preload("Terms.Classifier").
 		First(&node).Error
+
 	return &node, err
 }
 
 func (r *NodeRepository) CountByType(typeID int64) (map[string]int64, error) {
 	var total, published int64
 
-	r.DB.Model(&models.Node{}).Where("type_id = ?", typeID).Count(&total)
-	r.DB.Model(&models.Node{}).Where("type_id = ? AND hide = 0", typeID).Count(&published)
+	if err := r.DB.Model(&models.Node{}).Where("type_id = ?", typeID).Count(&total).Error; err != nil {
+		return nil, err
+	}
+	if err := r.DB.Model(&models.Node{}).Where("type_id = ? AND hide = 0", typeID).Count(&published).Error; err != nil {
+		return nil, err
+	}
 
 	return map[string]int64{
 		"all":     total,

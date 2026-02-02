@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"rif/internal/consts/keys"
 	"rif/internal/web"
-	"strconv"
 )
 
 // Auth checks for session cookie
@@ -17,9 +16,10 @@ func (m *Middleware) Auth(next http.Handler) http.Handler {
 			return
 		}
 
-		// Parse user ID
-		uid, err := strconv.ParseInt(cookie.Value, 10, 64)
+		// Validate signed session
+		uid, err := m.AuthService.ValidateSession(cookie.Value)
 		if err != nil {
+			// Invalid session (tampered or expired)
 			next.ServeHTTP(w, r)
 			return
 		}

@@ -3,9 +3,11 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"rif/internal/cache"
+	"rif/internal/consts"
 	"rif/internal/database"
 	"rif/internal/handlers"
 	"rif/internal/middleware"
@@ -21,6 +23,13 @@ func main() {
 		log.Fatal("Failed to connect to database:", err)
 	}
 
+	// Secret key for session signing
+	sessionKey := []byte(os.Getenv(consts.EnvSessionKey))
+	if len(sessionKey) == 0 {
+		log.Println("Warning: RIF_SESSION_KEY not set, using default dev key")
+		sessionKey = []byte("super-secret-key-please-change")
+	}
+
 	// Repositories
 	nodeRepo := repository.NewNodeRepository(db)
 	termRepo := repository.NewTermRepository(db)
@@ -30,7 +39,7 @@ func main() {
 	// Services
 	nodeService := service.NewNodeService(nodeRepo)
 	taxonomyService := service.NewTaxonomyService(termRepo, classifierRepo)
-	authService := service.NewAuthService(db)
+	authService := service.NewAuthService(db, sessionKey)
 
 	// Cache
 	pagesCache := cache.NewPagesCache(1000, 5*time.Minute)

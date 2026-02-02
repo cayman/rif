@@ -5,15 +5,20 @@ import (
 	"rif/internal/consts/errs"
 	"rif/internal/models"
 
+	"github.com/gorilla/securecookie"
 	"gorm.io/gorm"
 )
 
 type AuthService struct {
 	DB *gorm.DB
+	sc *securecookie.SecureCookie
 }
 
-func NewAuthService(db *gorm.DB) *AuthService {
-	return &AuthService{DB: db}
+func NewAuthService(db *gorm.DB, hashKey []byte) *AuthService {
+	return &AuthService{
+		DB: db,
+		sc: securecookie.New(hashKey, nil), // Block key is nil (no encryption, just signing)
+	}
 }
 
 func (s *AuthService) Authenticate(username, password string) (*models.User, error) {
@@ -26,6 +31,7 @@ func (s *AuthService) Authenticate(username, password string) (*models.User, err
 		return nil, err
 	}
 
+	// TODO: Use bcrypt
 	if user.Password != password {
 		return nil, errors.New(errs.InvalidCredentials)
 	}
@@ -40,4 +46,22 @@ func (s *AuthService) GetUser(id int64) (*models.User, error) {
 	var user models.User
 	err := s.DB.First(&user, id).Error
 	return &user, err
+}
+
+// CreateSession creates a signed session cookie value
+func (s *AuthService) CreateSession(userID int64) (string, error) {
+	encoded, err := s.sc.Encode("session", userID)
+	if err != nil {
+		return "", err
+	}
+	return encoded, nil
+}
+
+// ValidateSession decodes and validates the session cookie
+func (s *AuthService) ValidateSession(cookieValue string) (int64, error) {
+	var userID int64
+	if err := s.sc.Decode("session", cookieValue, &userID); err != nil {
+		return 0, err
+	}
+	return userID, nil
 }

@@ -7,7 +7,6 @@ import (
 	"rif/internal/consts/params"
 	"rif/internal/dto"
 	"rif/internal/web"
-	"strconv"
 )
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
@@ -25,10 +24,18 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
+		// Create signed session
+		sessionToken, err := h.AuthService.CreateSession(user.ID)
+		if err != nil {
+			http.Error(w, "Failed to create session", http.StatusInternalServerError)
+			return
+		}
+
 		http.SetCookie(w, &http.Cookie{
-			Name:  keys.SessionCookieName,
-			Value: strconv.FormatInt(user.ID, 10),
-			Path:  "/",
+			Name:     keys.SessionCookieName,
+			Value:    sessionToken,
+			Path:     "/",
+			HttpOnly: true, // Security best practice
 		})
 
 		http.Redirect(w, r, web.PathHome, http.StatusSeeOther)
