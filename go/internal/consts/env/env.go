@@ -1,4 +1,4 @@
-package consts
+package env
 
 const (
 	EnvDBHost     = "DB_HOST"

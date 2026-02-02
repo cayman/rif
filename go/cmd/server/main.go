@@ -4,10 +4,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"rif/internal/consts/env"
 	"time"
 
 	"rif/internal/cache"
-	"rif/internal/consts"
 	"rif/internal/database"
 	"rif/internal/handlers"
 	"rif/internal/middleware"
@@ -24,7 +24,7 @@ func main() {
 	}
 
 	// Secret key for session signing
-	sessionKey := []byte(os.Getenv(consts.EnvSessionKey))
+	sessionKey := []byte(os.Getenv(env.EnvSessionKey))
 	if len(sessionKey) == 0 {
 		log.Println("Warning: RIF_SESSION_KEY not set, using default dev key")
 		sessionKey = []byte("super-secret-key-please-change")
