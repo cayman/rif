@@ -292,7 +292,7 @@ INSERT INTO `taxonomy_term_access` (`term_id`, `role`) VALUES
 CREATE TABLE IF NOT EXISTS `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `login` varchar(16) NOT NULL,
-  `password` varchar(16) NOT NULL,
+  `password` varchar(255) NOT NULL, -- Changed to 255 for bcrypt
   `name` varchar(32) NOT NULL,
   `role` varchar(8) NOT NULL,
   PRIMARY KEY (`id`),
