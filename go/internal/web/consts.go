@@ -69,8 +69,3 @@ const (
 const (
 	CacheHit = "HIT"
 )
-
-// Messages
-const (
-	MsgInternalServerError = "Internal Server Error"
-)
