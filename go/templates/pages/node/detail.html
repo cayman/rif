@@ -43,13 +43,13 @@
     {{end}}
 
     <!-- Navigation -->
-    <div class="sibling block">
-        <ul class="links inline">
+    <div class="sibling block" style="margin: 15px 0; text-align: center;">
+        <ul class="links inline" style="padding: 0; margin: 0;">
             {{if .Prev}}
-            <li><a href="{{urlNodeView .Prev.ID}}" class="prev">&laquo; {{.Prev.Title}}</a></li>
+            <li style="display: inline-block; margin: 0 10px;"><a href="{{urlNodeView .Prev.ID}}" class="prev">&laquo; {{.Prev.Title}}</a></li>
             {{end}}
             {{if .Next}}
-            <li><a href="{{urlNodeView .Next.ID}}" class="next">{{.Next.Title}} &raquo;</a></li>
+            <li style="display: inline-block; margin: 0 10px;"><a href="{{urlNodeView .Next.ID}}" class="next">{{.Next.Title}} &raquo;</a></li>
             {{end}}
         </ul>
     </div>

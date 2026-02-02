@@ -18,8 +18,8 @@ type Term struct {
 	Nodes []Node `gorm:"many2many:node_term;joinForeignKey:TermID;joinReferences:NodeID" json:"nodes,omitempty"`
 
 	// Calculated fields
-	Count    int `gorm:"-" json:"count"`
-	FontSize int `gorm:"-" json:"font_size"`
+	Count    int `gorm:"->;<-:false" json:"count"` // Read-only
+	FontSize int `gorm:"-" json:"font_size"`       // Purely calculated in Go
 }
 
 func (Term) TableName() string {

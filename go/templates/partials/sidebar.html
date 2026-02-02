@@ -2,7 +2,7 @@
 <div id="rightbox" class="contentbox">
 
     <!-- Search Block -->
-    <div class="block">
+    <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Поиск</h1>
         <div class="entry">
             <form action="{{urlSearch}}" method="get">
@@ -13,11 +13,11 @@
     </div>
 
     <!-- Heads Block -->
-    <div class="block">
+    <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Главы</h1>
-        <ul class="sidebar">
-            {{range fetchHeads}}
-            <li><a href="{{urlTermView .ID}}">{{if .Desc}}{{.Desc}}{{else}}{{.Name}}{{end}}</a></li>
+        <ul class="sidebar" style="padding: 0 15px;">
+            {{range $i, $e := fetchHeads}}
+            <li class="chapter{{mod (add $i 1) 2}}"><a href="{{urlTermView .ID}}">{{if .Desc}}{{letter .Desc}}{{else}}{{letter .Name}}{{end}}</a></li>
             {{else}}
             <li>Нет глав</li>
             {{end}}
@@ -25,25 +25,25 @@
     </div>
 
     <!-- Tags Block -->
-    <div class="block">
+    <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Темы</h1>
-        <ul class="sidebar">
+        <div class="entry" style="text-align: center; padding: 10px;">
             {{range fetchTags}}
-            <li><a href="{{urlTermView .ID}}">{{.Name}}</a></li>
+            <a href="{{urlTermView .ID}}" style="font-size: {{.FontSize}}%; margin: 3px; text-decoration: none;">{{.Name}}</a>
             {{else}}
-            <li>Нет тем</li>
+            Нет тем
             {{end}}
-        </ul>
+        </div>
     </div>
 
     <!-- Random Verse Block -->
     {{with fetchRandom}}
-    <div class="block">
+    <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Случайный стих</h1>
         <div class="entry">
             <div class="node">
                 <div class="text">
-                    {{.Text}}
+                    {{.Text | nl2br}}
                 </div>
                 <div class="actions">
                     <a href="{{urlNodeView .ID}}">Читать далее...</a>
@@ -55,7 +55,7 @@
 
     <!-- Stats Block -->
     {{with fetchStats}}
-    <div class="block">
+    <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Статистика</h1>
         <div class="entry">
             <p>Опубликовано: {{.publish}}</p>
