@@ -62,6 +62,12 @@ const (
 // Headers
 const (
 	HeaderContentType = "Content-Type"
+	HeaderXCache      = "X-Cache"
+)
+
+// Cache Status
+const (
+	CacheHit = "HIT"
 )
 
 // Messages
