@@ -63,5 +63,7 @@ func (r *Renderer) Render(w http.ResponseWriter, pageName string, data interface
 	}
 
 	w.Header().Set(web.HeaderContentType, web.ContentTypeHTML)
-	w.Write(buf.Bytes())
+	if _, err := w.Write(buf.Bytes()); err != nil {
+		log.Printf("Failed to write response: %v", err)
+	}
 }

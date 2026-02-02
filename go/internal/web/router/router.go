@@ -18,21 +18,24 @@ func New(handler *handlers.Handler, mw *appMiddleware.Middleware) *chi.Mux {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(mw.CleanIP)
-	r.Use(mw.AuthMiddleware)
+	r.Use(mw.Auth)
 
-	r.Get(web.PathHome, handler.Index)
-	r.Get(web.PathFeed, handler.Feed)
-	r.Get(web.PathSearch, handler.Search)
+	// Cache middleware for guests
+	cache := mw.CachePage()
+
+	r.With(cache).Get(web.PathHome, handler.Index)
+	r.Get(web.PathFeed, handler.Feed) // Feed usually not cached or cached differently
+	r.With(cache).Get(web.PathSearch, handler.Search)
 
 	r.Get(web.PathLogin, handler.Login)
 	r.Post(web.PathLogin, handler.Login)
 	r.Get(web.PathLogout, handler.Logout)
 
-	r.Get(web.RouteTermView, handler.TermView)
-	r.Get(web.RouteClassifierView, handler.ClassifierView)
+	r.With(cache).Get(web.RouteTermView, handler.TermView)
+	r.With(cache).Get(web.RouteClassifierView, handler.ClassifierView)
 
 	r.Route(web.RouteNodeGroup, func(r chi.Router) {
-		r.Get(web.RouteNodeDetail, handler.NodeDetail) // Changed
+		r.With(cache).Get(web.RouteNodeDetail, handler.NodeDetail)
 
 		// Protected routes
 		r.Group(func(r chi.Router) {

@@ -5,10 +5,11 @@ import (
 	"net/http"
 	"rif/internal/consts/keys"
 	"rif/internal/web"
+	"strconv"
 )
 
-// AuthMiddleware checks for session cookie
-func (m *Middleware) AuthMiddleware(next http.Handler) http.Handler {
+// Auth checks for session cookie
+func (m *Middleware) Auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie(keys.SessionCookieName)
 		if err != nil {
@@ -16,8 +17,14 @@ func (m *Middleware) AuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		// In a real app, validate session token.
-		ctx := context.WithValue(r.Context(), keys.UserID, cookie.Value)
+		// Parse user ID
+		uid, err := strconv.ParseInt(cookie.Value, 10, 64)
+		if err != nil {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		ctx := context.WithValue(r.Context(), keys.UserID, uid)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

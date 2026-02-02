@@ -3,7 +3,9 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
 
+	"rif/internal/cache"
 	"rif/internal/database"
 	"rif/internal/handlers"
 	"rif/internal/middleware"
@@ -30,12 +32,15 @@ func main() {
 	taxonomyService := service.NewTaxonomyService(termRepo, classifierRepo)
 	authService := service.NewAuthService(db)
 
+	// Cache
+	pagesCache := cache.NewPagesCache(1000, 5*time.Minute)
+
 	// Renderer
 	rnd := renderer.New(nodeService, taxonomyService, authService)
 
 	// Handlers & Middleware
-	handler := handlers.NewHandler(nodeService, taxonomyService, authService, rnd)
-	mw := middleware.New(authService, commentRepo)
+	handler := handlers.New(nodeService, taxonomyService, authService, rnd)
+	mw := middleware.New(authService, commentRepo, pagesCache)
 
 	// Router
 	r := router.New(handler, mw)
