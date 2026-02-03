@@ -42,7 +42,7 @@ func main() {
 	cacheService := service.NewCacheService(1000, 5*time.Minute)
 
 	// Renderer
-	rnd := renderer.New(nodeService, taxonomyService, authService)
+	rnd := renderer.New()
 
 	// Handlers & Middleware
 	handler := handlers.New(nodeService, taxonomyService, authService, rnd)
