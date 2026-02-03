@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"rif/internal/cache"
 	"rif/internal/repository"
 	"rif/internal/service"
 )
@@ -10,22 +9,22 @@ type Middleware struct {
 	AuthService     *service.AuthService
 	NodeService     *service.NodeService
 	TaxonomyService *service.TaxonomyService
+	CacheService    *service.CacheService // Renamed from PagesCache
 	CommentRepo     *repository.CommentRepository
-	PagesCache      *cache.PagesCache
 }
 
 func New(
 	authService *service.AuthService,
 	nodeService *service.NodeService,
 	taxonomyService *service.TaxonomyService,
+	cacheService *service.CacheService,
 	commentRepo *repository.CommentRepository,
-	pagesCache *cache.PagesCache,
 ) *Middleware {
 	return &Middleware{
 		AuthService:     authService,
 		NodeService:     nodeService,
 		TaxonomyService: taxonomyService,
+		CacheService:    cacheService,
 		CommentRepo:     commentRepo,
-		PagesCache:      pagesCache,
 	}
 }

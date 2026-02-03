@@ -7,7 +7,6 @@ import (
 	"rif/internal/consts/env"
 	"time"
 
-	"rif/internal/cache"
 	"rif/internal/database"
 	"rif/internal/handlers"
 	"rif/internal/middleware"
@@ -40,16 +39,14 @@ func main() {
 	nodeService := service.NewNodeService(nodeRepo)
 	taxonomyService := service.NewTaxonomyService(termRepo, classifierRepo)
 	authService := service.NewAuthService(db, sessionKey)
-
-	// Cache
-	pagesCache := cache.NewPagesCache(1000, 5*time.Minute)
+	cacheService := service.NewCacheService(1000, 5*time.Minute)
 
 	// Renderer
 	rnd := renderer.New(nodeService, taxonomyService, authService)
 
 	// Handlers & Middleware
 	handler := handlers.New(nodeService, taxonomyService, authService, rnd)
-	mw := middleware.New(authService, nodeService, taxonomyService, commentRepo, pagesCache)
+	mw := middleware.New(authService, nodeService, taxonomyService, cacheService, commentRepo)
 
 	// Router
 	r := router.New(handler, mw)

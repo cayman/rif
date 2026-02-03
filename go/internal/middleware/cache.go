@@ -11,7 +11,7 @@ import (
 func (m *Middleware) CachePage(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// If cache is disabled or request is not cacheable
-		if m.PagesCache == nil || r.Method != http.MethodGet || r.Context().Value(keys.UserID) != nil {
+		if m.CacheService == nil || r.Method != http.MethodGet || r.Context().Value(keys.UserID) != nil {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -20,7 +20,7 @@ func (m *Middleware) CachePage(next http.Handler) http.Handler {
 		cw := cache.NewCachedResponseWriter(w)
 
 		// Try to serve from cache
-		if header, body, ok := m.PagesCache.Find(requestURL); ok {
+		if header, body, ok := m.CacheService.Find(requestURL); ok {
 			cw.Header().Set(web.HeaderXCache, web.CacheHit) // Set header before writing response
 			cw.WriteResponse(header, body)
 			return
@@ -31,7 +31,7 @@ func (m *Middleware) CachePage(next http.Handler) http.Handler {
 
 		// Save to cache only if OK
 		if cw.StatusCode == http.StatusOK {
-			m.PagesCache.Save(
+			m.CacheService.Save(
 				requestURL,
 				cw.Header().Clone(),
 				cw.Body.Bytes(),
