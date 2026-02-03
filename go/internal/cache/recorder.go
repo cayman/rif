@@ -6,24 +6,24 @@ import (
 	"net/http"
 )
 
-// CachedResponseWriter combines response recording and helper methods.
-type CachedResponseWriter struct {
+// ResponseRecorder combines response recording and helper methods.
+type ResponseRecorder struct {
 	http.ResponseWriter
 	StatusCode  int
 	Body        bytes.Buffer
 	WroteHeader bool
 }
 
-// NewCachedResponseWriter creates a new CachedResponseWriter
-func NewCachedResponseWriter(w http.ResponseWriter) *CachedResponseWriter {
-	return &CachedResponseWriter{
+// NewResponseRecorder creates a new ResponseRecorder
+func NewResponseRecorder(w http.ResponseWriter) *ResponseRecorder {
+	return &ResponseRecorder{
 		ResponseWriter: w,
 		StatusCode:     http.StatusOK, // Default status
 	}
 }
 
 // WriteHeader captures the status code and writes it to the underlying writer.
-func (w *CachedResponseWriter) WriteHeader(statusCode int) {
+func (w *ResponseRecorder) WriteHeader(statusCode int) {
 	if w.WroteHeader {
 		return
 	}
@@ -33,7 +33,7 @@ func (w *CachedResponseWriter) WriteHeader(statusCode int) {
 }
 
 // Write captures the body and writes it to the underlying writer.
-func (w *CachedResponseWriter) Write(b []byte) (int, error) {
+func (w *ResponseRecorder) Write(b []byte) (int, error) {
 	if !w.WroteHeader {
 		w.WriteHeader(http.StatusOK)
 	}
@@ -42,7 +42,7 @@ func (w *CachedResponseWriter) Write(b []byte) (int, error) {
 }
 
 // WriteResponse writes the cached headers and body to the response.
-func (w *CachedResponseWriter) WriteResponse(header http.Header, body []byte) {
+func (w *ResponseRecorder) WriteResponse(header http.Header, body []byte) {
 	// Copy headers
 	for key, values := range header {
 		for _, value := range values {
