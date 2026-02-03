@@ -4,7 +4,7 @@
         <li><a href="{{urlHome}}">Главная</a></li>
 
         <!-- Classifiers Menu -->
-        {{range .Nav}}
+        {{range .Nav.Menu}}
         <li>
             <a href="{{urlClassifierView .ID}}">{{.Name}}</a>
             {{if .Terms}}

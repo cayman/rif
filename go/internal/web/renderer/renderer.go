@@ -2,12 +2,14 @@ package renderer
 
 import (
 	"bytes"
+	"context"
 	"html/template"
 	"log"
 	"net/http"
 	"path/filepath"
 
 	"rif/internal/consts/errs"
+	"rif/internal/consts/keys"
 	"rif/internal/dto"
 	"rif/internal/web"
 	"rif/internal/web/templates"
@@ -20,21 +22,22 @@ func New() *Renderer {
 	return &Renderer{}
 }
 
-func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName string, data interface{}) {
-	// Create context wrapper
-	provider := NewLayoutContextProvider(req.Context())
-	var ctxData interface{}
+func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName string, data dto.PageData) {
+	ctx := req.Context()
 
-	// Wrap data
-	switch v := data.(type) {
-	case *dto.ListPage:
-		ctxData = &ListPageContext{ListPage: v, LayoutContextProvider: provider}
-	case *dto.NodePage:
-		ctxData = &NodePageContext{NodePage: v, LayoutContextProvider: provider}
-	case *dto.FormPage:
-		ctxData = &FormPageContext{FormPage: v, LayoutContextProvider: provider}
-	default:
-		ctxData = data
+	// Prepare view data
+	viewData := dto.PageContext{
+		Data:   data,
+		UserID: getFromContext[int64](ctx, keys.UserID),
+	}
+
+	// Layout Data from Context
+	if val := ctx.Value(keys.Nav); val != nil {
+		viewData.Nav = val.(*dto.NavData)
+	}
+
+	if val := ctx.Value(keys.Sidebar); val != nil {
+		viewData.Sidebar = val.(*dto.SidebarData)
 	}
 
 	files := []string{
@@ -63,7 +66,7 @@ func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName str
 	}
 
 	var buf bytes.Buffer
-	err = tmpl.ExecuteTemplate(&buf, web.TemplateNameBase, ctxData)
+	err = tmpl.ExecuteTemplate(&buf, web.TemplateNameBase, viewData)
 	if err != nil {
 		log.Printf("Template execution error: %v", err)
 		http.Error(w, errs.InternalServer, http.StatusInternalServerError)
@@ -74,4 +77,16 @@ func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName str
 	if _, err := w.Write(buf.Bytes()); err != nil {
 		log.Printf("Failed to write response: %v", err)
 	}
+}
+
+// getFromContext safely extracts a value of type T from context
+func getFromContext[T any](ctx context.Context, key interface{}) T {
+	val := ctx.Value(key)
+	if val != nil {
+		if v, ok := val.(T); ok {
+			return v
+		}
+	}
+	var zero T
+	return zero
 }

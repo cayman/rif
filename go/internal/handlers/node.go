@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"rif/internal/consts/errs"
-	"rif/internal/consts/keys"
 	"rif/internal/consts/params"
 	"rif/internal/dto"
 	"rif/internal/models"
@@ -29,13 +28,11 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, TitleMain)
-	base.Headline = HeadlineNew
-
-	data := &dto.ListPage{
-		BasePage:   base,
+	data := &dto.ListPageData{
+		BasePageData: dto.BasePageData{
+			Title:    TitleMain,
+			Headline: HeadlineNew,
+		},
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
@@ -60,13 +57,11 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, TitleSearch+query)
-	base.Headline = HeadlineSearch + query
-
-	data := &dto.ListPage{
-		BasePage:   base,
+	data := &dto.ListPageData{
+		BasePageData: dto.BasePageData{
+			Title:    TitleSearch + query,
+			Headline: HeadlineSearch + query,
+		},
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
@@ -98,15 +93,13 @@ func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
 	next, _ := h.NodeService.GetNextNode(node.Date, termID)
 	prev, _ := h.NodeService.GetPrevNode(node.Date, termID)
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, node.Title)
-
-	data := &dto.NodePage{
-		BasePage: base,
-		Node:     node,
-		Next:     next,
-		Prev:     prev,
+	data := &dto.NodePageData{
+		BasePageData: dto.BasePageData{
+			Title: node.Title,
+		},
+		Node: node,
+		Next: next,
+		Prev: prev,
 	}
 
 	h.Renderer.Render(w, r, web.PageNodeDetail, data)
@@ -135,13 +128,11 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, TitleAddNode)
-
-	data := &dto.FormPage{
-		BasePage: base,
-		Action:   web.PathNodeAdd,
+	data := &dto.FormPageData{
+		BasePageData: dto.BasePageData{
+			Title: TitleAddNode,
+		},
+		Action: web.PathNodeAdd,
 	}
 
 	h.Renderer.Render(w, r, web.PageNodeForm, data)
@@ -180,14 +171,12 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, TitleEditNode)
-
-	data := &dto.FormPage{
-		BasePage: base,
-		Node:     node,
-		Action:   fmt.Sprintf(web.PathNodeEdit, id),
+	data := &dto.FormPageData{
+		BasePageData: dto.BasePageData{
+			Title: TitleEditNode,
+		},
+		Node:   node,
+		Action: fmt.Sprintf(web.PathNodeEdit, id),
 	}
 
 	h.Renderer.Render(w, r, web.PageNodeForm, data)

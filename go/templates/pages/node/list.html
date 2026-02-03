@@ -1,15 +1,15 @@
 {{define "content"}}
 
 <!-- Term Info -->
-{{if .CurrentTerm}}
+{{if .Data.CurrentTerm}}
 <div class="term-info" style="text-align: center;">
-    {{if .CurrentTerm.Pic}}
+    {{if .Data.CurrentTerm.Pic}}
     <div class="term-pic" style="margin-bottom: 15px;">
-        <img src="/pic/{{.CurrentTerm.Pic}}" alt="{{.CurrentTerm.Title}}">
+        <img src="/pic/{{.Data.CurrentTerm.Pic}}" alt="{{.Data.CurrentTerm.Title}}">
     </div>
     {{end}}
     <div class="term-desc">
-        {{.CurrentTerm.Desc}}
+        {{.Data.CurrentTerm.Desc}}
     </div>
 </div>
 <div style="clear: both;"></div>
@@ -17,7 +17,7 @@
 {{end}}
 
 <div class="nodes">
-    {{range .Nodes}}
+    {{range .Data.Nodes}}
     <div class="node">
         <!-- Actions -->
         {{if $.UserID}}
@@ -65,5 +65,5 @@
     {{end}}
 </div>
 
-{{template "pagination" .}}
+{{template "pagination" .Data}}
 {{end}}

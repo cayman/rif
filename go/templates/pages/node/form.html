@@ -1,14 +1,14 @@
 {{define "content"}}
 <article>
-    <h2>{{.Title}}</h2>
-    <form action="{{.Action}}" method="post">
+    <h2>{{.Data.Title}}</h2>
+    <form action="{{.Data.Action}}" method="post">
         <div class="form-group">
             <label for="title">Title</label>
-            <input type="text" id="title" name="title" value="{{if .Node}}{{.Node.Title}}{{end}}" required>
+            <input type="text" id="title" name="title" value="{{if .Data.Node}}{{.Data.Node.Title}}{{end}}" required>
         </div>
         <div class="form-group">
             <label for="text">Text</label>
-            <textarea id="text" name="text" rows="10" required>{{if .Node}}{{.Node.Text}}{{end}}</textarea>
+            <textarea id="text" name="text" rows="10" required>{{if .Data.Node}}{{.Data.Node.Text}}{{end}}</textarea>
         </div>
         <!-- Add other fields as needed -->
         <button type="submit">Save</button>

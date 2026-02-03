@@ -3,7 +3,6 @@ package handlers
 import (
 	"net/http"
 	"rif/internal/consts/errs"
-	"rif/internal/consts/keys"
 	"rif/internal/consts/params"
 	"rif/internal/dto"
 	"rif/internal/web"
@@ -42,13 +41,11 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 
 	classifier, _ := h.TaxonomyService.GetClassifier(id)
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, classifier.Name)
-	base.Headline = classifier.Name
-
-	data := &dto.ListPage{
-		BasePage:   base,
+	data := &dto.ListPageData{
+		BasePageData: dto.BasePageData{
+			Title:    classifier.Name,
+			Headline: classifier.Name,
+		},
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
@@ -85,14 +82,12 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID := r.Context().Value(keys.UserID)
-
-	base := h.NewBasePage(userID, term.Name)
-	base.Headline = term.Name
-	base.CurrentTerm = term
-
-	data := &dto.ListPage{
-		BasePage:   base,
+	data := &dto.ListPageData{
+		BasePageData: dto.BasePageData{
+			Title:       term.Name,
+			Headline:    term.Name,
+			CurrentTerm: term,
+		},
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),

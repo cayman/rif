@@ -3,7 +3,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>{{.Title}}</title>
+    <title>{{.Data.Title}}</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/style-sidebar.css">
     <link rel="stylesheet" href="/css/style-node.css">
@@ -28,8 +28,8 @@
     <div id="content">
         <div id="leftbox" class="contentbox">
             <div id="text">
-                {{if .Headline}}
-                <h1>{{.Headline}}</h1>
+                {{if .Data.Headline}}
+                <h1>{{.Data.Headline}}</h1>
                 {{end}}
 
                 {{template "content" .}}

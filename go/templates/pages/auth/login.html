@@ -1,8 +1,10 @@
 {{define "content"}}
 <article>
     <h2>Вход</h2>
-    {{if .Error}}
-    <div class="error">{{.Error}}</div>
+    {{if .Data}}
+        {{if .Data.Error}}
+        <div class="error">{{.Data.Error}}</div>
+        {{end}}
     {{end}}
     <form action="/login" method="post" class="auth_form">
         <div class="form-group">
