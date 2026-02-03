@@ -22,17 +22,17 @@ func New() *Renderer {
 
 func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName string, data interface{}) {
 	// Create context wrapper
-	provider := NewLayoutProvider(req.Context())
+	provider := NewLayoutContextProvider(req.Context())
 	var ctxData interface{}
 
 	// Wrap data
 	switch v := data.(type) {
 	case *dto.ListPage:
-		ctxData = &ListPageContext{ListPage: v, LayoutProvider: provider}
+		ctxData = &ListPageContext{ListPage: v, LayoutContextProvider: provider}
 	case *dto.NodePage:
-		ctxData = &NodePageContext{NodePage: v, LayoutProvider: provider}
+		ctxData = &NodePageContext{NodePage: v, LayoutContextProvider: provider}
 	case *dto.FormPage:
-		ctxData = &FormPageContext{FormPage: v, LayoutProvider: provider}
+		ctxData = &FormPageContext{FormPage: v, LayoutContextProvider: provider}
 	default:
 		ctxData = data
 	}

@@ -7,38 +7,38 @@ import (
 	"rif/internal/models"
 )
 
-// LayoutProvider provides access to layout data from context
-type LayoutProvider struct {
+// LayoutContextProvider provides access to layout data from context
+type LayoutContextProvider struct {
 	ctx context.Context
 }
 
-func NewLayoutProvider(ctx context.Context) *LayoutProvider {
-	return &LayoutProvider{ctx: ctx}
+func NewLayoutContextProvider(ctx context.Context) *LayoutContextProvider {
+	return &LayoutContextProvider{ctx: ctx}
 }
 
 // Methods to access data (used in templates)
 
-func (p *LayoutProvider) Nav() []models.Classifier {
+func (p *LayoutContextProvider) Nav() []models.Classifier {
 	return getFromContext[[]models.Classifier](p.ctx, keys.Nav)
 }
 
-func (p *LayoutProvider) Heads() []models.Term {
+func (p *LayoutContextProvider) Heads() []models.Term {
 	return getFromContext[[]models.Term](p.ctx, keys.Heads)
 }
 
-func (p *LayoutProvider) Tags() []models.Term {
+func (p *LayoutContextProvider) Tags() []models.Term {
 	return getFromContext[[]models.Term](p.ctx, keys.Tags)
 }
 
-func (p *LayoutProvider) Stats() map[string]int64 {
+func (p *LayoutContextProvider) Stats() map[string]int64 {
 	return getFromContext[map[string]int64](p.ctx, keys.Stats)
 }
 
-func (p *LayoutProvider) RandomNode() *models.Node {
+func (p *LayoutContextProvider) RandomNode() *models.Node {
 	return getFromContext[*models.Node](p.ctx, keys.RandomNode)
 }
 
-func (p *LayoutProvider) HeaderNode() *models.Node {
+func (p *LayoutContextProvider) HeaderNode() *models.Node {
 	return getFromContext[*models.Node](p.ctx, keys.HeaderNode)
 }
 
@@ -46,17 +46,17 @@ func (p *LayoutProvider) HeaderNode() *models.Node {
 
 type ListPageContext struct {
 	*dto.ListPage
-	*LayoutProvider
+	*LayoutContextProvider
 }
 
 type NodePageContext struct {
 	*dto.NodePage
-	*LayoutProvider
+	*LayoutContextProvider
 }
 
 type FormPageContext struct {
 	*dto.FormPage
-	*LayoutProvider
+	*LayoutContextProvider
 }
 
 // Helper
