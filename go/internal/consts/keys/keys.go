@@ -10,9 +10,10 @@ type ContextKey string
 
 const (
 	UserID     ContextKey = "user_id"
-	Menu       ContextKey = "menu"
+	Nav        ContextKey = "nav" // Renamed from Menu
 	Heads      ContextKey = "heads"
 	Tags       ContextKey = "tags"
 	Stats      ContextKey = "stats"
 	RandomNode ContextKey = "random_node"
+	HeaderNode ContextKey = "header_node"
 )

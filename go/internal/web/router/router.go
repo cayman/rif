@@ -19,7 +19,10 @@ func New(handler *handlers.Handler, mw *appMiddleware.Middleware) *chi.Mux {
 	r.Use(middleware.Recoverer)
 	r.Use(mw.CleanIP)
 	r.Use(mw.Auth)
-	r.Use(mw.LayoutMiddleware) // Load layout data
+
+	// Layout middlewares
+	r.Use(mw.LoadNav)     // Nav + Header Node
+	r.Use(mw.LoadSidebar) // Sidebar data
 
 	// Cache middleware for guests
 	cache := mw.CachePage

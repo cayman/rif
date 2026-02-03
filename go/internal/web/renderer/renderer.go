@@ -77,8 +77,8 @@ func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName str
 func createPageContextData(ctx context.Context, data interface{}) interface{} {
 	// Extract layout data
 	var lc dto.LayoutContext
-	if val := ctx.Value(keys.Menu); val != nil {
-		lc.Menu = val.([]models.Classifier)
+	if val := ctx.Value(keys.Nav); val != nil {
+		lc.Nav = val.([]models.Classifier)
 	}
 	if val := ctx.Value(keys.Heads); val != nil {
 		lc.Heads = val.([]models.Term)
@@ -91,6 +91,9 @@ func createPageContextData(ctx context.Context, data interface{}) interface{} {
 	}
 	if val := ctx.Value(keys.RandomNode); val != nil {
 		lc.RandomNode = val.(*models.Node)
+	}
+	if val := ctx.Value(keys.HeaderNode); val != nil {
+		lc.HeaderNode = val.(*models.Node)
 	}
 
 	// Wrap data

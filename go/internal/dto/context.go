@@ -2,13 +2,14 @@ package dto
 
 import "rif/internal/models"
 
-// LayoutContext contains common layout data (Menu, Sidebar)
+// LayoutContext contains common layout data (Nav, Sidebar)
 type LayoutContext struct {
-	Menu       []models.Classifier
+	Nav        []models.Classifier // Renamed from Menu
 	Heads      []models.Term
 	Tags       []models.Term
 	Stats      map[string]int64
-	RandomNode *models.Node
+	RandomNode *models.Node // Sidebar
+	HeaderNode *models.Node // Header
 }
 
 // Context Wrappers (ViewModels)
