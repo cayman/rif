@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"rif/internal/consts/errs"
+	"rif/internal/dto"
 	"rif/internal/web"
 	"rif/internal/web/templates"
 )
@@ -20,8 +21,21 @@ func New() *Renderer {
 }
 
 func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName string, data interface{}) {
-	// Create context wrapper and build data
-	ctxData := NewLayoutContextWrapper(req.Context()).Build(data)
+	// Create context wrapper
+	provider := NewLayoutProvider(req.Context())
+	var ctxData interface{}
+
+	// Wrap data
+	switch v := data.(type) {
+	case *dto.ListPage:
+		ctxData = &ListPageContext{ListPage: v, LayoutProvider: provider}
+	case *dto.NodePage:
+		ctxData = &NodePageContext{NodePage: v, LayoutProvider: provider}
+	case *dto.FormPage:
+		ctxData = &FormPageContext{FormPage: v, LayoutProvider: provider}
+	default:
+		ctxData = data
+	}
 
 	files := []string{
 		web.TemplateLayoutBase,
