@@ -75,25 +75,14 @@ func (r *Renderer) Render(w http.ResponseWriter, req *http.Request, pageName str
 }
 
 func createPageContextData(ctx context.Context, data interface{}) interface{} {
-	// Extract layout data
-	var lc dto.LayoutContext
-	if val := ctx.Value(keys.Nav); val != nil {
-		lc.Nav = val.([]models.Classifier)
-	}
-	if val := ctx.Value(keys.Heads); val != nil {
-		lc.Heads = val.([]models.Term)
-	}
-	if val := ctx.Value(keys.Tags); val != nil {
-		lc.Tags = val.([]models.Term)
-	}
-	if val := ctx.Value(keys.Stats); val != nil {
-		lc.Stats = val.(map[string]int64)
-	}
-	if val := ctx.Value(keys.RandomNode); val != nil {
-		lc.RandomNode = val.(*models.Node)
-	}
-	if val := ctx.Value(keys.HeaderNode); val != nil {
-		lc.HeaderNode = val.(*models.Node)
+	// Extract layout data using generic helper
+	lc := dto.LayoutContext{
+		Nav:        getFromContext[[]models.Classifier](ctx, keys.Nav),
+		Heads:      getFromContext[[]models.Term](ctx, keys.Heads),
+		Tags:       getFromContext[[]models.Term](ctx, keys.Tags),
+		Stats:      getFromContext[map[string]int64](ctx, keys.Stats),
+		RandomNode: getFromContext[*models.Node](ctx, keys.RandomNode),
+		HeaderNode: getFromContext[*models.Node](ctx, keys.HeaderNode),
 	}
 
 	// Wrap data
@@ -108,4 +97,16 @@ func createPageContextData(ctx context.Context, data interface{}) interface{} {
 		// If unknown type, return as is
 		return data
 	}
+}
+
+// getFromContext safely extracts a value of type T from context
+func getFromContext[T any](ctx context.Context, key interface{}) T {
+	val := ctx.Value(key)
+	if val != nil {
+		if v, ok := val.(T); ok {
+			return v
+		}
+	}
+	var zero T
+	return zero
 }
