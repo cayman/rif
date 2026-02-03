@@ -44,18 +44,18 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, classifier.Name)
+	base := h.NewBasePage(userID, classifier.Name)
 	base.Headline = classifier.Name
 
-	data := dto.ListPage{
-		BaseData:   base,
+	data := &dto.ListPage{
+		BasePage:   base,
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
 	}
 
-	h.Renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, r, web.PageNodeList, data)
 }
 
 func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
@@ -87,17 +87,17 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, term.Name)
+	base := h.NewBasePage(userID, term.Name)
 	base.Headline = term.Name
 	base.CurrentTerm = term
 
-	data := dto.ListPage{
-		BaseData:   base,
+	data := &dto.ListPage{
+		BasePage:   base,
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
 	}
 
-	h.Renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, r, web.PageNodeList, data)
 }

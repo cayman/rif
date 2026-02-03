@@ -5,8 +5,8 @@ import (
 	"rif/internal/web/pagination"
 )
 
-// BaseData contains common fields for all pages
-type BaseData struct {
+// BasePage contains common fields for all pages
+type BasePage struct {
 	Title       string
 	Headline    string
 	UserID      interface{}
@@ -15,7 +15,7 @@ type BaseData struct {
 
 // ListPage for pages with a list of nodes (Index, Search, Taxonomy)
 type ListPage struct {
-	BaseData   // Embedded
+	BasePage   // Embedded
 	Nodes      []models.Node
 	Page       int
 	TotalPages int
@@ -24,7 +24,7 @@ type ListPage struct {
 
 // NodePage for single node view
 type NodePage struct {
-	BaseData // Embedded
+	BasePage // Embedded
 	Node     *models.Node
 	Next     *models.Node
 	Prev     *models.Node
@@ -32,7 +32,7 @@ type NodePage struct {
 
 // FormPage for editing/creating
 type FormPage struct {
-	BaseData              // Embedded
+	BasePage              // Embedded
 	Node     *models.Node // Optional, for edit
 	Action   string
 	Error    string

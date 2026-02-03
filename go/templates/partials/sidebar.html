@@ -16,7 +16,7 @@
     <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Главы</h1>
         <ul class="sidebar" style="padding: 0 15px;">
-            {{range $i, $e := fetchHeads}}
+            {{range $i, $e := .Heads}}
             <li class="chapter{{mod (add $i 1) 2}}"><a href="{{urlTermView .ID}}">{{if .Desc}}{{letter .Desc}}{{else}}{{letter .Name}}{{end}}</a></li>
             {{else}}
             <li>Нет глав</li>
@@ -28,7 +28,7 @@
     <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Темы</h1>
         <div class="entry" style="text-align: center; padding: 10px;">
-            {{range fetchTags}}
+            {{range .Tags}}
             <a href="{{urlTermView .ID}}" style="font-size: {{.FontSize}}%; margin: 3px; text-decoration: none;">{{.Name}}</a>
             {{else}}
             Нет тем
@@ -37,7 +37,7 @@
     </div>
 
     <!-- Random Verse Block -->
-    {{with fetchRandom}}
+    {{with .RandomNode}}
     <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Случайный стих</h1>
         <div class="entry">
@@ -54,7 +54,7 @@
     {{end}}
 
     <!-- Stats Block -->
-    {{with fetchStats}}
+    {{with .Stats}}
     <div class="block" style="padding: 5px; margin-bottom: 15px;">
         <h1>Статистика</h1>
         <div class="entry">

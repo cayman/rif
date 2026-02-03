@@ -9,12 +9,14 @@ import (
 // GetBaseFuncMap returns common template functions
 func GetBaseFuncMap() template.FuncMap {
 	return template.FuncMap{
-		"nl2br":  nl2br,
-		"sub":    sub,
-		"add":    add,
-		"seq":    seq,
-		"mod":    mod,
-		"letter": letter,
+		"nl2br":         nl2br,
+		"sub":           sub,
+		"add":           add,
+		"seq":           seq,
+		"mod":           mod,
+		"letter":        letter,
+		"cleanTitle":    cleanTitle,
+		"truncateLines": truncateLines,
 	}
 }
 
@@ -50,15 +52,30 @@ func letter(s string) template.HTML {
 	first := string(runes[0])
 	rest := string(runes[1:])
 
-	// Escape rest to be safe, but first is wrapped in span
-	// We assume s is plain text. If it contains HTML, this might break it.
-	// But heads usually are plain text.
-
-	// Also apply nl2br to rest if needed?
-	// The user wants nl2br AND letter.
-	// Let's just wrap first letter.
-
 	return template.HTML(fmt.Sprintf(`<span class="letter">%s</span>%s`,
 		template.HTMLEscapeString(first),
 		strings.Replace(template.HTMLEscapeString(rest), "\n", "<br>", -1)))
+}
+
+func cleanTitle(s string) string {
+	// Replace newlines with spaces
+	s = strings.ReplaceAll(s, "\n", " ")
+	s = strings.ReplaceAll(s, "\r", "")
+
+	// Truncate if too long
+	runes := []rune(s)
+	if len(runes) > 40 {
+		return string(runes[:40]) + "..."
+	}
+	return s
+}
+
+// truncateLines truncates string to n lines.
+// Note: In template pipeline {{.Text | truncateLines 4}}, the arguments are passed as truncateLines(4, .Text)
+func truncateLines(linesCount int, s string) string {
+	lines := strings.Split(s, "\n")
+	if len(lines) > linesCount {
+		return strings.Join(lines[:linesCount], "\n") + "..."
+	}
+	return s
 }

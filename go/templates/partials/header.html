@@ -2,9 +2,9 @@
 <div id="header">
     <div class="verse">
         <ul class="slider">
-            {{with fetchHeaderNode}}
+            {{with .RandomNode}}
             <li>
-                {{.Text | nl2br}}
+                {{.Text | truncateLines 4 | nl2br}}
             </li>
             {{else}}
             <li>

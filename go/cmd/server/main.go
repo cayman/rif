@@ -49,7 +49,7 @@ func main() {
 
 	// Handlers & Middleware
 	handler := handlers.New(nodeService, taxonomyService, authService, rnd)
-	mw := middleware.New(authService, commentRepo, pagesCache)
+	mw := middleware.New(authService, nodeService, taxonomyService, commentRepo, pagesCache)
 
 	// Router
 	r := router.New(handler, mw)

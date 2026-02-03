@@ -31,18 +31,18 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, TitleMain)
+	base := h.NewBasePage(userID, TitleMain)
 	base.Headline = HeadlineNew
 
-	data := dto.ListPage{
-		BaseData:   base,
+	data := &dto.ListPage{
+		BasePage:   base,
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
 	}
 
-	h.Renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, r, web.PageNodeList, data)
 }
 
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
@@ -62,18 +62,18 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, TitleSearch+query)
+	base := h.NewBasePage(userID, TitleSearch+query)
 	base.Headline = HeadlineSearch + query
 
-	data := dto.ListPage{
-		BaseData:   base,
+	data := &dto.ListPage{
+		BasePage:   base,
 		Nodes:      nodes,
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
 	}
 
-	h.Renderer.Render(w, web.PageNodeList, data)
+	h.Renderer.Render(w, r, web.PageNodeList, data)
 }
 
 func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
@@ -100,16 +100,16 @@ func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, node.Title)
+	base := h.NewBasePage(userID, node.Title)
 
-	data := dto.NodePage{
-		BaseData: base,
+	data := &dto.NodePage{
+		BasePage: base,
 		Node:     node,
 		Next:     next,
 		Prev:     prev,
 	}
 
-	h.Renderer.Render(w, web.PageNodeDetail, data)
+	h.Renderer.Render(w, r, web.PageNodeDetail, data)
 }
 
 func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
@@ -137,14 +137,14 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, TitleAddNode)
+	base := h.NewBasePage(userID, TitleAddNode)
 
-	data := dto.FormPage{
-		BaseData: base,
+	data := &dto.FormPage{
+		BasePage: base,
 		Action:   web.PathNodeAdd,
 	}
 
-	h.Renderer.Render(w, web.PageNodeForm, data)
+	h.Renderer.Render(w, r, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
@@ -182,15 +182,15 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 
 	userID := r.Context().Value(keys.UserID)
 
-	base := h.NewBaseData(userID, TitleEditNode)
+	base := h.NewBasePage(userID, TitleEditNode)
 
-	data := dto.FormPage{
-		BaseData: base,
+	data := &dto.FormPage{
+		BasePage: base,
 		Node:     node,
 		Action:   fmt.Sprintf(web.PathNodeEdit, id),
 	}
 
-	h.Renderer.Render(w, web.PageNodeForm, data)
+	h.Renderer.Render(w, r, web.PageNodeForm, data)
 }
 
 func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {

@@ -30,9 +30,9 @@ func New(
 	}
 }
 
-// NewBaseData creates a base data structure with user info and title
-func (h *Handler) NewBaseData(userID interface{}, title string) dto.BaseData {
-	return dto.BaseData{
+// NewBasePage creates a base page structure with user info and title
+func (h *Handler) NewBasePage(userID interface{}, title string) dto.BasePage {
+	return dto.BasePage{
 		UserID: userID,
 		Title:  title,
 	}
