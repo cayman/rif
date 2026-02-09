@@ -11,3 +11,7 @@ data/**
 db/**
 init.sql
 .env
+
+# Templ generated files
+*_templ.go
+*_templ.txt
