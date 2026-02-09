@@ -4,6 +4,7 @@ import (
 	"errors"
 	"rif/internal/consts/errs"
 	"rif/internal/models"
+	"time"
 
 	"github.com/gorilla/securecookie"
 	"golang.org/x/crypto/bcrypt"
@@ -84,4 +85,20 @@ func (s *AuthService) ValidateSession(cookieValue string) (int64, error) {
 		return 0, err
 	}
 	return userID, nil
+}
+
+// GenerateFormId creates a signed token with current timestamp
+func (s *AuthService) GenerateFormId() (string, error) {
+	return s.sc.Encode("form_ts", time.Now().Unix())
+}
+
+// ValidateFormId checks if the token is valid and returns the duration since generation
+func (s *AuthService) ValidateFormId(token string) (time.Duration, error) {
+	var ts int64
+	if err := s.sc.Decode("form_ts", token, &ts); err != nil {
+		return 0, err
+	}
+
+	generatedAt := time.Unix(ts, 0)
+	return time.Since(generatedAt), nil
 }

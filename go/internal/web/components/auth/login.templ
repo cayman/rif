@@ -1,0 +1,25 @@
+package auth
+
+import (
+	"rif/internal/dto"
+)
+
+templ Login(data *dto.LoginData) {
+	<article>
+		<h2>Вход</h2>
+		if data != nil && data.Error != "" {
+			<div class="error">{ data.Error }</div>
+		}
+		<form action="/login" method="post" class="auth_form">
+			<div class="form-group">
+				<label for="username">Логин</label>
+				<input type="text" id="username" name="username" required/>
+			</div>
+			<div class="form-group">
+				<label for="password">Пароль</label>
+				<input type="password" id="password" name="password" required/>
+			</div>
+			<button type="submit">Войти</button>
+		</form>
+	</article>
+}

@@ -325,3 +325,62 @@ table.items td.action
 {
 text-align:center;
 }
+
+/* New Comment Styles */
+#comments {
+    margin: 30px 2% 25px 8%;
+    border-top: 1px solid #DADCE0;
+    padding-top: 20px;
+}
+
+#comments h3 {
+    font-size: 120%;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+#comments .comment {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px dotted #eee;
+}
+
+#comments .comment .meta {
+    font-size: 85%;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+#comments .comment .text {
+    font-size: 95%;
+}
+
+#comments form {
+    margin-top: 20px;
+    background: #f9f9f9;
+    padding: 15px;
+    border: 1px solid #eee;
+}
+
+#comments form .form-group {
+    margin-bottom: 10px;
+}
+
+#comments form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 90%;
+}
+
+#comments form input[type="text"],
+#comments form textarea {
+    width: 95%;
+    padding: 5px;
+    border: 1px solid #ccc;
+}
+
+#comments form button {
+    padding: 5px 15px;
+    cursor: pointer;
+}

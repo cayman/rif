@@ -1,5 +1,7 @@
 package main
 
+//go:generate templ generate
+
 import (
 	"log"
 	"net/http"
@@ -39,13 +41,14 @@ func main() {
 	nodeService := service.NewNodeService(nodeRepo)
 	taxonomyService := service.NewTaxonomyService(termRepo, classifierRepo)
 	authService := service.NewAuthService(db, sessionKey)
+	commentService := service.NewCommentService(commentRepo)
 	cacheService := service.NewCacheService(1000, 5*time.Minute)
 
 	// Renderer
 	rnd := renderer.New()
 
 	// Handlers & Middleware
-	handler := handlers.New(nodeService, taxonomyService, authService, rnd)
+	handler := handlers.New(nodeService, taxonomyService, authService, commentService, rnd)
 	mw := middleware.New(authService, nodeService, taxonomyService, cacheService, commentRepo)
 
 	// Router

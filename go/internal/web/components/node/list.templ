@@ -1,0 +1,82 @@
+package node
+
+import (
+	"rif/internal/dto"
+	"rif/internal/web/components/common"
+	"rif/internal/models"
+	"fmt"
+)
+
+templ List(data *dto.ListPageData, user *models.User) {
+	if data.Headline != "" {
+		<h1>{ data.Headline }</h1>
+	}
+
+	<!-- Term Info -->
+	if data.CurrentTerm != nil {
+		<div class="term-info" style="text-align: center;">
+			if data.CurrentTerm.Pic != "" {
+				<div class="term-pic" style="margin-bottom: 15px;">
+					<img src={ "/pic/" + data.CurrentTerm.Pic } alt={ data.CurrentTerm.Title }/>
+				</div>
+			}
+			<div class="term-desc">
+				{ data.CurrentTerm.Desc }
+			</div>
+		</div>
+		<div style="clear: both;"></div>
+		<hr/>
+	}
+
+	<div class="nodes">
+		for _, node := range data.Nodes {
+			<div class="node">
+				<!-- Actions -->
+				if user != nil {
+					<div class="actions">
+						<ul class="links inline">
+							<li><a href={ templ.URL(fmt.Sprintf("/node/%d/edit", node.ID)) } class="edit">Edit</a></li>
+						</ul>
+					</div>
+				}
+
+				<!-- Text -->
+				<div class={ fmt.Sprintf("verse hide%d", common.BoolToInt(node.Hide)) }>
+					@templ.Raw(common.Nl2Br(node.Text))
+				</div>
+
+				<!-- Read more -->
+				<div class="read">
+					<ul class="links inline">
+						<li><a href={ templ.URL(fmt.Sprintf("/node/%d", node.ID)) } class="read">Читать далее...</a></li>
+					</ul>
+				</div>
+
+				<!-- Tags -->
+				if len(node.TermsMap["tag"]) > 0 {
+					<div class="tags">
+						Темы:
+						for _, tag := range node.TermsMap["tag"] {
+							<a href={ templ.URL(fmt.Sprintf("/term/%d", tag.ID)) } class="tag">{ tag.Name }</a>
+						}
+					</div>
+				}
+
+				<!-- Separator -->
+				<div class="separator">
+					<span class="left">{ node.Date.Format("02.01.2006") }</span>
+					<span class="right">
+						if len(node.TermsMap["head"]) > 0 {
+							for _, head := range node.TermsMap["head"] {
+								<a href={ templ.URL(fmt.Sprintf("/term/%d", head.ID)) }>{ head.Name }</a>
+							}
+						}
+					</span>
+				</div>
+			</div>
+		}
+	</div>
+
+	<!-- Pagination -->
+	@common.Pagination(data.Paginator, data.BaseURL)
+}

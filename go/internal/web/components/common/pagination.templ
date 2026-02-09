@@ -1,0 +1,31 @@
+package common
+
+import (
+	"rif/internal/web/pagination"
+	"fmt"
+	"strings"
+)
+
+templ Pagination(items []pagination.PageItem, baseURL string) {
+	if len(items) > 0 {
+		<div class="pagination">
+			for _, item := range items {
+				if item.IsActive {
+					<span class="current">{ fmt.Sprintf("%d", item.Number) }</span>
+				} else if item.IsEllipsis {
+					<span class="dots">...</span>
+				} else {
+					<a href={ templ.URL(makePageURL(baseURL, item.Number)) }>{ fmt.Sprintf("%d", item.Number) }</a>
+				}
+			}
+		</div>
+	}
+}
+
+func makePageURL(base string, page int) string {
+	sep := "?"
+	if strings.Contains(base, "?") {
+		sep = "&"
+	}
+	return fmt.Sprintf("%s%spage=%d", base, sep, page)
+}

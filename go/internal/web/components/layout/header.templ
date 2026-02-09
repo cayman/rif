@@ -1,0 +1,24 @@
+package layout
+
+import (
+	"rif/internal/dto"
+	"rif/internal/web/components/common"
+)
+
+templ Header(nav *dto.NavData) {
+	<div id="header">
+		<div class="verse">
+			<ul class="slider">
+				if nav != nil && nav.HeaderNode != nil {
+					<li>
+						@templ.Raw(common.Nl2Br(common.TruncateLines(nav.HeaderNode.Text, 4)))
+					</li>
+				} else {
+					<li>
+						Риф Закиров - Стихи
+					</li>
+				}
+			</ul>
+		</div>
+	</div>
+}

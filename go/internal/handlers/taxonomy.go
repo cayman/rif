@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"rif/internal/consts/errs"
 	"rif/internal/consts/params"
@@ -50,9 +51,10 @@ func (h *Handler) ClassifierView(w http.ResponseWriter, r *http.Request) {
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+		BaseURL:    fmt.Sprintf(web.PathClassifierView, id),
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeList, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
@@ -92,7 +94,8 @@ func (h *Handler) TermView(w http.ResponseWriter, r *http.Request) {
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+		BaseURL:    fmt.Sprintf(web.PathTermView, id),
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeList, data)
+	h.Renderer.Render(w, r, data)
 }

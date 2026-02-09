@@ -25,6 +25,12 @@ func (m *Middleware) Auth(next http.Handler) http.Handler {
 		}
 
 		ctx := context.WithValue(r.Context(), keys.UserID, uid)
+
+		// Load User object
+		if user, err := m.AuthService.GetUser(uid); err == nil {
+			ctx = context.WithValue(ctx, keys.User, user)
+		}
+
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

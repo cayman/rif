@@ -40,6 +40,7 @@ func New(handler *handlers.Handler, mw *appMiddleware.Middleware) *chi.Mux {
 
 	r.Route(web.RouteNodeGroup, func(r chi.Router) {
 		r.With(cache).Get(web.RouteNodeDetail, handler.NodeDetail)
+		r.Post(web.RouteNodeComment, handler.AddComment)
 
 		// Protected routes
 		r.Group(func(r chi.Router) {

@@ -1,0 +1,89 @@
+package layout
+
+import (
+	"rif/internal/dto"
+	"rif/internal/web/components/common"
+	"fmt"
+)
+
+templ Sidebar(sidebar *dto.SidebarData) {
+	<div id="rightbox" class="contentbox">
+
+		<!-- Search Block -->
+		<div class="block" style="padding: 5px; margin-bottom: 15px;">
+			<h1>Поиск</h1>
+			<div class="entry">
+				<form action="/search" method="get">
+					<input type="text" name="q" placeholder="Поиск..."/>
+					<button type="submit">Найти</button>
+				</form>
+			</div>
+		</div>
+
+		<!-- Heads Block -->
+		<div class="block" style="padding: 5px; margin-bottom: 15px;">
+			<h1>Главы</h1>
+			<ul class="sidebar" style="padding: 0 15px;">
+				if sidebar != nil {
+					for i, head := range sidebar.Heads {
+						<li class={ fmt.Sprintf("chapter%d", (i+1)%2) }>
+							<a href={ templ.URL(fmt.Sprintf("/term/%d", head.ID)) }>
+								if head.Desc != "" {
+									@templ.Raw(common.FormatDropCap(head.Desc))
+								} else {
+									@templ.Raw(common.FormatDropCap(head.Name))
+								}
+							</a>
+						</li>
+					}
+				} else {
+					<li>Нет глав</li>
+				}
+			</ul>
+		</div>
+
+		<!-- Tags Block -->
+		<div class="block" style="padding: 5px; margin-bottom: 15px;">
+			<h1>Темы</h1>
+			<div class="entry" style="text-align: center; padding: 10px;">
+				if sidebar != nil && len(sidebar.Tags) > 0 {
+					for _, tag := range sidebar.Tags {
+						<a href={ templ.URL(fmt.Sprintf("/term/%d", tag.ID)) } style={ fmt.Sprintf("font-size: %d%%; margin: 3px; text-decoration: none;", tag.FontSize) }>{ tag.Name }</a>
+						{ " " }
+					}
+				} else {
+					Нет тем
+				}
+			</div>
+		</div>
+
+		<!-- Random Verse Block -->
+		if sidebar != nil && sidebar.RandomNode != nil {
+			<div class="block" style="padding: 5px; margin-bottom: 15px;">
+				<h1>Случайный стих</h1>
+				<div class="entry">
+					<div class="node">
+						<div class="text">
+							@templ.Raw(common.Nl2Br(sidebar.RandomNode.Text))
+						</div>
+						<div class="actions">
+							<a href={ templ.URL(fmt.Sprintf("/node/%d", sidebar.RandomNode.ID)) }>Читать далее...</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+
+		<!-- Stats Block -->
+		if sidebar != nil && sidebar.Stats != nil {
+			<div class="block" style="padding: 5px; margin-bottom: 15px;">
+				<h1>Статистика</h1>
+				<div class="entry">
+					<p>Опубликовано: { fmt.Sprintf("%d", sidebar.Stats["publish"]) }</p>
+					<p>Всего: { fmt.Sprintf("%d", sidebar.Stats["all"]) }</p>
+				</div>
+			</div>
+		}
+
+	</div>
+}

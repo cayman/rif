@@ -16,11 +16,11 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 		user, err := h.AuthService.Authenticate(username, password)
 		if err != nil {
-			data := &dto.FormPageData{
-				BasePageData: dto.BasePageData{},
+			data := &dto.LoginData{
+				BasePageData: dto.BasePageData{Title: "Вход"},
 				Error:        errs.InvalidCredentials,
 			}
-			h.Renderer.Render(w, r, web.PageLogin, data)
+			h.Renderer.Render(w, r, data)
 			return
 		}
 
@@ -41,7 +41,9 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, web.PathHome, http.StatusSeeOther)
 		return
 	}
-	h.Renderer.Render(w, r, web.PageLogin, nil)
+
+	data := &dto.LoginData{BasePageData: dto.BasePageData{Title: "Вход"}}
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {

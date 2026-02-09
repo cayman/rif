@@ -32,6 +32,7 @@ const (
 	PathNodeEdit       = "/node/%d/edit"
 	PathNodeDelete     = "/node/%d/delete"
 	PathNodeAdd        = "/node/add"
+	PathNodeComment    = "/node/%d/comment"
 	PathTermView       = "/term/%d"
 	PathClassifierView = "/classifier/%d"
 	PathLogin          = "/login"
@@ -50,6 +51,7 @@ const (
 	RouteNodeEdit       = "/{id}/edit"
 	RouteNodeDelete     = "/{id}/delete"
 	RouteNodeAdd        = "/add"
+	RouteNodeComment    = "/{id}/comment"
 )
 
 // Content Types

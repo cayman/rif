@@ -14,6 +14,16 @@ func NewCommentRepository(db *gorm.DB) *CommentRepository {
 	return &CommentRepository{DB: db}
 }
 
+func (r *CommentRepository) Create(comment *models.Comment) error {
+	return r.DB.Create(comment).Error
+}
+
+func (r *CommentRepository) GetByNodeID(nodeID int64) ([]models.Comment, error) {
+	var comments []models.Comment
+	err := r.DB.Where("node_id = ?", nodeID).Order("date ASC").Find(&comments).Error
+	return comments, err
+}
+
 func (r *CommentRepository) CountCommentsSpam(ip string) (int64, error) {
 	var count int64
 	// Assuming level 0 or specific logic defines spam, or just count by IP

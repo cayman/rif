@@ -37,9 +37,10 @@ func (h *Handler) Index(w http.ResponseWriter, r *http.Request) {
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+		BaseURL:    web.PathHome,
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeList, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
@@ -66,9 +67,10 @@ func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 		Page:       page,
 		TotalPages: pagination.CalculateTotalPages(total, limit),
 		Paginator:  pagination.Make(page, pagination.CalculateTotalPages(total, limit)),
+		BaseURL:    fmt.Sprintf("%s?%s=%s", web.PathSearch, params.Query, query),
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeList, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
@@ -79,30 +81,45 @@ func (h *Handler) NodeDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	node, err := h.NodeService.GetNode(id)
+	n, err := h.NodeService.GetNode(id)
 	if err != nil {
 		http.NotFound(w, r)
 		return
 	}
 
 	var termID int64 = 1
-	if len(node.Terms) > 0 {
-		termID = node.Terms[0].ID
+	if len(n.Terms) > 0 {
+		termID = n.Terms[0].ID
 	}
 
-	next, _ := h.NodeService.GetNextNode(node.Date, termID)
-	prev, _ := h.NodeService.GetPrevNode(node.Date, termID)
+	next, _ := h.NodeService.GetNextNode(n.Date, termID)
+	prev, _ := h.NodeService.GetPrevNode(n.Date, termID)
 
-	data := &dto.NodePageData{
-		BasePageData: dto.BasePageData{
-			Title: node.Title,
+	// Logic to enable/disable comments
+	withComments := true
+
+	var comments []models.Comment
+	var formId string
+
+	if withComments {
+		comments, _ = h.CommentService.GetComments(n.ID)
+		formId, _ = h.AuthService.GenerateFormId()
+	}
+
+	data := &dto.NodeWithCommentsPage{
+		NodePageData: dto.NodePageData{
+			BasePageData: dto.BasePageData{
+				Title: n.Title,
+			},
+			Node: n,
+			Next: next,
+			Prev: prev,
 		},
-		Node: node,
-		Next: next,
-		Prev: prev,
+		Comments: comments,
+		FormId:   formId,
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeDetail, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
@@ -113,18 +130,18 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		node := &models.Node{
+		n := &models.Node{
 			Title:  r.FormValue(params.Title),
 			Text:   r.FormValue(params.Text),
 			TypeID: models.NodeTypeVerse,
 		}
 
-		if err := h.NodeService.CreateNode(node); err != nil {
+		if err := h.NodeService.CreateNode(n); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, n.ID), http.StatusSeeOther)
 		return
 	}
 
@@ -135,7 +152,7 @@ func (h *Handler) NodeCreate(w http.ResponseWriter, r *http.Request) {
 		Action: web.PathNodeAdd,
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeForm, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
@@ -146,7 +163,7 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	node, err := h.NodeService.GetNode(id)
+	n, err := h.NodeService.GetNode(id)
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -159,15 +176,15 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		node.Title = r.FormValue(params.Title)
-		node.Text = r.FormValue(params.Text)
+		n.Title = r.FormValue(params.Title)
+		n.Text = r.FormValue(params.Text)
 
-		if err := h.NodeService.UpdateNode(node); err != nil {
+		if err := h.NodeService.UpdateNode(n); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 
-		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, node.ID), http.StatusSeeOther)
+		http.Redirect(w, r, fmt.Sprintf(web.PathNodeDetail, n.ID), http.StatusSeeOther)
 		return
 	}
 
@@ -175,11 +192,11 @@ func (h *Handler) NodeEdit(w http.ResponseWriter, r *http.Request) {
 		BasePageData: dto.BasePageData{
 			Title: TitleEditNode,
 		},
-		Node:   node,
+		Node:   n,
 		Action: fmt.Sprintf(web.PathNodeEdit, id),
 	}
 
-	h.Renderer.Render(w, r, web.PageNodeForm, data)
+	h.Renderer.Render(w, r, data)
 }
 
 func (h *Handler) NodeDelete(w http.ResponseWriter, r *http.Request) {

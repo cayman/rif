@@ -1,0 +1,122 @@
+package node
+
+import (
+	"rif/internal/dto"
+	"rif/internal/web/components/common"
+	"rif/internal/models"
+	"fmt"
+)
+
+templ Detail(data *dto.NodeWithCommentsPage, user *models.User) {
+	<h1>{ data.Title }</h1>
+
+	<div id={ fmt.Sprintf("node%d", data.Node.ID) } class="node">
+
+		<!-- Terms (Head) -->
+		<div class="terms">
+			if len(data.Node.TermsMap["head"]) > 0 {
+				for _, head := range data.Node.TermsMap["head"] {
+					<a href={ templ.URL(fmt.Sprintf("/term/%d", head.ID)) }>{ head.Name }</a>
+				}
+			}
+		</div>
+
+		<!-- Actions -->
+		if user != nil {
+			<div class="actions">
+				<ul class="links inline">
+					<li><a href={ templ.URL(fmt.Sprintf("/node/%d/edit", data.Node.ID)) } class="edit">Edit</a></li>
+					<li><a href={ templ.URL(fmt.Sprintf("/node/%d/delete", data.Node.ID)) } class="delete" onclick="return confirm('Are you sure?')">Delete</a></li>
+				</ul>
+			</div>
+		}
+
+		<!-- Text -->
+		<div class={ fmt.Sprintf("verse hide%d", common.BoolToInt(data.Node.Hide)) }>
+			@templ.Raw(common.Nl2Br(data.Node.Text))
+		</div>
+
+		<!-- Picture -->
+		if data.Node.Pic != "" {
+			<div class="verse">
+				<img src={ "/pic/" + data.Node.Pic } alt={ data.Node.Title }/>
+			</div>
+		}
+
+		<!-- Tags -->
+		if len(data.Node.TermsMap["tag"]) > 0 {
+			<div class="tags">
+				Темы:
+				for _, tag := range data.Node.TermsMap["tag"] {
+					<a href={ templ.URL(fmt.Sprintf("/term/%d", tag.ID)) } class="tag">{ tag.Name }</a>
+				}
+			</div>
+		}
+
+		<!-- Navigation -->
+		<div class="sibling block" style="margin: 15px 0; text-align: center;">
+			<ul class="links inline" style="padding: 0; margin: 0;">
+				if data.Prev != nil {
+					<li style="display: inline-block; margin: 0 10px;"><a href={ templ.URL(fmt.Sprintf("/node/%d", data.Prev.ID)) } class="prev">&laquo; { data.Prev.Title }</a></li>
+				}
+				if data.Next != nil {
+					<li style="display: inline-block; margin: 0 10px;"><a href={ templ.URL(fmt.Sprintf("/node/%d", data.Next.ID)) } class="next">{ data.Next.Title } &raquo;</a></li>
+				}
+			</ul>
+		</div>
+
+		<!-- Separator / Date -->
+		<div class="separator">
+			<span class="left">{ data.Node.Date.Format("02.01.2006") }</span>
+		</div>
+
+	</div>
+
+	<!-- Comments Section -->
+	if data.Comments != nil {
+		<div id="comments">
+			<h3>Комментарии</h3>
+			for _, comment := range data.Comments {
+				<div class="comment">
+					<div class="meta">
+						<strong>{ comment.Name }</strong> | { comment.Date.Format("02.01.2006 15:04") }
+					</div>
+					<div class="text">
+						@templ.Raw(common.Nl2Br(comment.Text))
+					</div>
+				</div>
+			}
+			if len(data.Comments) == 0 {
+				<p>Нет комментариев.</p>
+			}
+
+			if data.FormId != "" {
+				<h4>Добавить комментарий</h4>
+				<form action={ templ.URL(fmt.Sprintf("/node/%d/comment", data.Node.ID)) } method="post">
+					<!-- Time-based token -->
+					<input type="hidden" name="form_id" value={ data.FormId }/>
+
+					<!-- Honeypot field (hidden from users) -->
+					<div class="form-group" style="display: none;">
+						<label for="email">Email:</label>
+						<input type="text" id="email" name="email" value="" autocomplete="off"/>
+					</div>
+
+					<div class="form-group">
+						<label for="name">Имя:</label>
+						if user != nil {
+							<input type="text" id="name" name="name" value={ user.Username } readonly/>
+						} else {
+							<input type="text" id="name" name="name" required/>
+						}
+					</div>
+					<div class="form-group">
+						<label for="text">Комментарий:</label>
+						<textarea id="text" name="text" rows="5" required></textarea>
+					</div>
+					<button type="submit">Отправить</button>
+				</form>
+			}
+		</div>
+	}
+}

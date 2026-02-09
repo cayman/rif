@@ -1,0 +1,37 @@
+package layout
+
+import (
+	"rif/internal/dto"
+	"rif/internal/models"
+	"fmt"
+)
+
+templ Menu(nav *dto.NavData, user *models.User) {
+	<div id="menu">
+		<ul class="navigation">
+			<li><a href="/">Главная</a></li>
+
+			if nav != nil {
+				for _, item := range nav.Menu {
+					<li>
+						<a href={ templ.URL(fmt.Sprintf("/classifier/%d", item.ID)) }>{ item.Name }</a>
+						if len(item.Terms) > 0 {
+							<ul>
+								for _, term := range item.Terms {
+									<li><a href={ templ.URL(fmt.Sprintf("/term/%d", term.ID)) }>{ term.Name }</a></li>
+								}
+							</ul>
+						}
+					</li>
+				}
+			}
+
+			if user != nil {
+				<li><a href="/node/add">Добавить</a></li>
+				<li><a href="/logout">Выход</a></li>
+			} else {
+				<li><a href="/login">Вход</a></li>
+			}
+		</ul>
+	</div>
+}
